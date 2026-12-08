@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4338ca">
+<title>Lubien Bingos</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%234338ca'/%3E%3Ccircle cx='50' cy='50' r='26' fill='white'/%3E%3Ctext x='50' y='61' font-family='Arial' font-weight='900' font-size='30' text-anchor='middle' fill='%234338ca'%3EB%3C/text%3E%3C/svg%3E">
+<style>
+  /* Palette & scale borrowed from Sorteios (Tailwind gray / indigo / green / amber / red) */
+  :root {
+    --gray-50:#f9fafb; --gray-100:#f3f4f6; --gray-200:#e5e7eb; --gray-300:#d1d5db; --gray-400:#9ca3af;
+    --gray-500:#6b7280; --gray-600:#4b5563; --gray-700:#374151; --gray-900:#111827;
+    --indigo-50:#eef2ff; --indigo-100:#e0e7ff; --indigo-200:#c7d2fe; --indigo-300:#a5b4fc; --indigo-400:#818cf8;
+    --indigo-500:#6366f1; --indigo-600:#4f46e5; --indigo-700:#4338ca; --indigo-800:#3730a3;
+    --green-50:#f0fdf4; --green-500:#22c55e; --green-600:#16a34a; --green-700:#15803d;
+    --amber-50:#fffbeb; --amber-400:#fbbf24; --amber-600:#d97706; --amber-700:#b45309;
+    --red-50:#fef2f2; --red-500:#ef4444; --red-600:#dc2626;
+    --purple-500:#a855f7; --purple-700:#7e22ce;
+    --shadow:0 1px 3px 0 rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1);
+    --font:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html, body { min-height:100%; }
+  body { margin:0; background:var(--gray-100); color:var(--gray-900); font:14px/1.5 var(--font); -webkit-font-smoothing:antialiased;
+         display:flex; flex-direction:column; min-height:100vh; }
+  button { font:inherit; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  svg.i { width:16px; height:16px; flex:none; }
+  :focus-visible { outline:2px solid var(--indigo-500); outline-offset:2px; }
+
+  /* ── Header ─────────────────────────────────────────── */
+  header { background:var(--indigo-700); box-shadow:0 4px 6px -1px rgb(0 0 0 / .1); padding-top:env(safe-area-inset-top); }
+  .bar { max-width:80rem; margin:0 auto; padding:0 16px; height:56px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .brand { display:flex; align-items:center; gap:8px; color:#fff; text-decoration:none; flex:none; }
+  .brand svg { height:28px; width:28px; }
+  .brand span { font-size:18px; font-weight:700; }
+  .pill { display:flex; align-items:center; gap:6px; border-radius:999px; background:rgb(79 70 229 / .7); padding:6px 12px;
+          font-size:14px; font-weight:600; color:#fff; box-shadow:inset 0 0 0 1px rgb(255 255 255 / .2); }
+  .pill .sub { color:var(--indigo-200); }
+  @media (max-width:480px) { .bar { padding:0 12px; gap:8px; } .pill .sub { display:none; } .brand span { font-size:16px; } }
+  .lang { display:flex; border-radius:6px; overflow:hidden; box-shadow:inset 0 0 0 1px rgb(255 255 255 / .2); flex:none; }
+  .lang button { border:0; background:transparent; color:var(--indigo-200); font-size:13px; font-weight:600; padding:6px 10px; }
+  .lang button:hover { background:var(--indigo-600); color:#fff; }
+  .lang button.on { background:#fff; color:var(--indigo-700); }
+
+  /* ── Layout ─────────────────────────────────────────── */
+  main { width:100%; max-width:80rem; margin:0 auto; padding:24px 16px; flex:1; display:flex; flex-direction:column; gap:24px; }
+  .side { display:flex; flex-direction:column; gap:24px; }
+  .content { min-width:0; flex:1; display:flex; flex-direction:column; gap:24px; }
+  @media (min-width:1024px) {
+    main { flex-direction:row-reverse; align-items:flex-start; padding:24px 32px; }
+    .side { width:22rem; flex:none; position:sticky; top:24px; }
+  }
+
+  /* ── Panels (Sorteios white cards) ──────────────────── */
+  .panel { background:#fff; border-radius:12px; box-shadow:var(--shadow); overflow:hidden; }
+  .phead { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 16px; border-bottom:1px solid var(--gray-100); }
+  .phead h2, .phead h3 { margin:0; font-size:16px; font-weight:600; color:var(--gray-900); }
+  .phead h3 { font-size:14px; }
+  .pbody { padding:16px; }
+  .badge { display:inline-flex; align-items:center; border-radius:999px; background:var(--gray-100); padding:2px 8px; font-size:12px; font-weight:500; color:var(--gray-600); margin-left:8px; }
+
+  /* ── Buttons ────────────────────────────────────────── */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:4px; border:0; border-radius:8px; padding:6px 12px;
+         font-size:14px; font-weight:500; background:var(--indigo-600); color:#fff; }
+  .btn:hover:not(:disabled) { background:var(--indigo-700); }
+  .btn.lg { padding:10px 16px; font-weight:600; }
+  .btn.soft { background:var(--indigo-50); color:var(--indigo-600); font-weight:600; }
+  .btn.soft:hover:not(:disabled) { background:var(--indigo-100); }
+  .btn.ghost { background:#fff; color:var(--gray-700); box-shadow:inset 0 0 0 1px var(--gray-300); }
+  .btn.ghost:hover:not(:disabled) { background:var(--gray-50); }
+  .btn.danger { background:var(--red-600); color:#fff; }
+  .btn.danger:hover:not(:disabled) { background:var(--red-500); }
+  .icon-btn { border:0; background:transparent; border-radius:6px; padding:6px; color:var(--gray-400); display:inline-flex; }
+  .icon-btn:hover { background:var(--indigo-50); color:var(--indigo-600); }
+  .icon-btn.del:hover { background:var(--red-50); color:var(--red-500); }
+
+  /* ── Last ball ──────────────────────────────────────── */
+  .now { display:flex; align-items:center; gap:16px; }
+  .ball { width:96px; height:96px; min-width:96px; min-height:96px; max-height:96px; aspect-ratio:1; border-radius:50%; flex:none; display:grid; place-items:center; text-align:center; line-height:1;
+          color:#fff; font-weight:800; font-size:34px;
+          background:radial-gradient(circle at 32% 28%, var(--indigo-400), var(--indigo-600) 55%, #312e81);
+          box-shadow:0 10px 20px -6px rgb(67 56 202 / .5), inset 0 -4px 8px rgb(0 0 0 / .2); }
+  .ball small { display:block; font-size:14px; font-weight:700; color:var(--indigo-200); margin-bottom:2px; }
+  .ball.empty { background:var(--gray-50); color:var(--gray-300); box-shadow:none; border:2px dashed var(--gray-300); }
+  .ball.pop { animation:winner-enter .5s cubic-bezier(.16,1,.3,1); }
+  .eyebrow { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.1em; color:var(--indigo-500); }
+  .count { font-size:24px; font-weight:700; color:var(--gray-900); }
+  .count span { font-size:14px; font-weight:500; color:var(--gray-500); }
+  .recent { display:flex; gap:4px; flex-wrap:wrap; margin-top:6px; }
+  .recent span { background:var(--indigo-50); color:var(--indigo-700); border-radius:999px; padding:1px 8px; font-size:12px; font-weight:600; }
+
+  .quick { display:flex; gap:8px; margin-top:16px; }
+  input.field { display:block; width:100%; min-width:0; border:1px solid var(--gray-300); border-radius:6px; padding:8px 12px;
+                font:inherit; color:var(--gray-900); background:#fff; box-shadow:0 1px 2px rgb(0 0 0 / .05); }
+  input.field::placeholder { color:var(--gray-400); }
+  input.field:focus { outline:none; border-color:var(--indigo-500); box-shadow:0 0 0 1px var(--indigo-500); }
+  .quick input.field { font-size:20px; font-weight:700; padding:8px 12px; }
+  .quick input.field::placeholder { font-size:15px; font-weight:500; }
+  .row-actions { display:flex; gap:8px; margin-top:12px; }
+  .row-actions .btn { flex:1; }
+
+  .label { display:block; font-size:14px; font-weight:500; color:var(--gray-700); margin-bottom:8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { border:0; border-radius:999px; padding:6px 12px; font-size:13px; font-weight:600; background:#fff; color:var(--gray-600);
+          box-shadow:inset 0 0 0 1px var(--gray-300); display:inline-flex; align-items:center; gap:4px; }
+  .chip:hover { background:var(--gray-50); }
+  .chip.on { background:var(--indigo-600); color:#fff; box-shadow:none; }
+  .chip.on:hover { background:var(--indigo-700); }
+
+  /* ── Cartelas ───────────────────────────────────────── */
+  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:16px; padding:16px; }
+  .card { border-radius:12px; padding:12px; background:#fff; box-shadow:inset 0 0 0 1px var(--gray-200); transition:box-shadow .2s; }
+  .card.win { box-shadow:inset 0 0 0 2px var(--green-500), 0 0 0 4px var(--green-50); }
+  .card.near { box-shadow:inset 0 0 0 2px var(--amber-400), 0 0 0 4px var(--amber-50); }
+  .card-head { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+  .card-head .name { flex:1; min-width:0; font-weight:600; font-size:14px; color:var(--indigo-600); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .card-head input.field { flex:1; font-weight:600; color:var(--indigo-600); padding:4px 8px; }
+  .cgrid { display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; }
+  .cgrid .hd { text-align:center; font-weight:800; color:var(--indigo-600); font-size:16px; }
+  .cc { aspect-ratio:1; display:grid; place-items:center; border-radius:8px; background:var(--gray-50); color:var(--gray-700);
+        box-shadow:inset 0 0 0 1px var(--gray-200); font-weight:700; font-size:19px; border:0; padding:0; user-select:none; }
+  .cc:hover:not(:disabled) { background:var(--indigo-50); }
+  .cc.on { background:var(--indigo-600); color:#fff; box-shadow:none; }
+  .cc.on:hover { background:var(--indigo-700); }
+  .cc.free { background:var(--indigo-50); color:var(--indigo-400); font-size:10px; font-weight:700; letter-spacing:.05em; box-shadow:none; cursor:default; opacity:1; }
+  .cc.free.on { background:var(--indigo-100); color:var(--indigo-600); }
+  .cc.line, .cc.line:hover { background:var(--green-500); color:#fff; }
+  .cc.need { box-shadow:inset 0 0 0 2px var(--amber-400); background:var(--amber-50); color:var(--amber-700); }
+  .cc.newest { animation:pulse-ring 1.6s ease-out 2; }
+  .cgrid input { width:100%; aspect-ratio:1; text-align:center; font:inherit; font-weight:700; font-size:17px; border-radius:8px;
+                 border:1px solid var(--gray-300); background:#fff; color:var(--gray-900); padding:0; min-width:0; }
+  .cgrid input::placeholder { font-size:10px; color:var(--indigo-300); text-transform:uppercase; font-weight:700; }
+  .cgrid input:focus { outline:none; border-color:var(--indigo-500); box-shadow:0 0 0 1px var(--indigo-500); }
+  .cgrid input.bad { border-color:var(--red-500); background:var(--red-50); }
+  .status { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; color:var(--gray-500); margin-top:10px; min-height:20px; }
+  .tag { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:2px 8px; font-weight:600; font-size:12px; }
+  .tag.win { background:var(--green-50); color:var(--green-700); }
+  .tag.near { background:var(--amber-50); color:var(--amber-700); }
+  .err { color:var(--red-600); font-size:12px; margin-top:6px; min-height:18px; }
+  .edit-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+
+  .empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:56px 24px; text-align:center; color:var(--gray-500); grid-column:1/-1; }
+  .empty-state svg { width:48px; height:48px; color:var(--gray-300); margin-bottom:12px; }
+
+  /* ── Board 1–75 ─────────────────────────────────────── */
+  .toggle-head { width:100%; border:0; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:12px 16px; text-align:left; }
+  .toggle-head .t { font-size:14px; font-weight:600; color:var(--gray-700); }
+  .toggle-head svg { color:var(--gray-400); transition:transform .2s; }
+  .toggle-head[aria-expanded="true"] svg { transform:rotate(180deg); }
+  .board { display:grid; grid-template-columns:auto repeat(15, 1fr); gap:4px; padding:12px 16px 16px; border-top:1px solid var(--gray-100); }
+  .letter { display:grid; place-items:center; font-weight:800; font-size:18px; color:var(--indigo-600); padding:0 6px; }
+  .cell { aspect-ratio:1; display:grid; place-items:center; border-radius:6px; background:var(--gray-50); color:var(--gray-400);
+          box-shadow:inset 0 0 0 1px var(--gray-200); font-weight:700; font-size:clamp(11px, 2.2vw, 16px); user-select:none; border:0; padding:0; position:relative; }
+  .cell:hover { background:var(--indigo-50); color:var(--indigo-600); }
+  .cell.on { background:var(--indigo-600); color:#fff; box-shadow:none; }
+  .cell.mine::after { content:""; position:absolute; bottom:3px; left:50%; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:var(--green-500); }
+  .cell.newest { box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--indigo-400); }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; padding:0 16px 14px; font-size:12px; color:var(--gray-500); }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  @media (max-width:560px) {
+    .board { grid-template-columns:repeat(5, 1fr); grid-auto-flow:column; grid-template-rows:auto repeat(15, auto); }
+    .cell { aspect-ratio:auto; padding:8px 0; font-size:15px; }
+  }
+
+  footer { border-top:1px solid var(--gray-200); max-width:80rem; margin:0 auto; width:calc(100% - 32px); padding:24px 0 calc(24px + env(safe-area-inset-bottom));
+           text-align:center; font-size:14px; color:var(--gray-500); }
+  footer a { color:var(--purple-500); text-decoration:none; }
+  footer a:hover { color:var(--purple-700); }
+
+  /* ── BINGO overlay (Sorteios "winner" screen) ───────── */
+  .overlay { position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden;
+             padding:24px; text-align:center; background:linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4c1d95 100%); animation:fade-in .35s ease-out; }
+  .overlay .x { position:absolute; right:20px; top:calc(20px + env(safe-area-inset-top)); border:0; background:transparent; border-radius:999px; padding:8px; color:var(--indigo-300); }
+  .overlay .x:hover { background:var(--indigo-800); color:#fff; }
+  .overlay .x svg { width:24px; height:24px; }
+  .overlay .eyebrow { color:var(--indigo-400); letter-spacing:.2em; }
+  .overlay h2 { margin:4px 0 24px; font-size:56px; font-weight:900; color:#fff; letter-spacing:.02em; line-height:1; }
+  .overlay .winner { animation:winner-enter .65s cubic-bezier(.16,1,.3,1) both; display:flex; flex-direction:column; align-items:center; }
+  .overlay .wcard { background:rgb(255 255 255 / .06); border:2px solid var(--indigo-400); border-radius:16px; padding:12px; width:min(300px, 80vw);
+                    animation:winner-pulse-ring 2.4s ease-in-out infinite; }
+  .overlay .wcard .name { color:#fff; font-weight:700; font-size:18px; margin-bottom:8px; }
+  .overlay .cgrid .hd { color:var(--indigo-300); }
+  .overlay .cc { background:rgb(255 255 255 / .08); color:var(--indigo-200); box-shadow:none; font-size:16px; }
+  .overlay .cc.on { background:rgb(99 102 241 / .55); color:#fff; }
+  .overlay .cc.line { background:var(--green-500); color:#fff; }
+  .overlay .cc.free { background:rgb(255 255 255 / .12); color:var(--indigo-300); font-size:9px; }
+  .overlay .what { margin-top:16px; color:var(--indigo-200); font-size:16px; font-weight:600; }
+  .overlay .btn { margin-top:28px; background:var(--indigo-500); padding:12px 32px; border-radius:12px; font-weight:600; font-size:15px; }
+  .overlay .btn:hover { background:var(--indigo-400); }
+  .spark { position:absolute; border-radius:50%; animation:star-spin 3s linear infinite; pointer-events:none; }
+
+  @keyframes fade-in { from { opacity:0; } to { opacity:1; } }
+  @keyframes winner-enter { from { transform:translateY(40px) scale(.92); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes winner-pulse-ring { 0% { box-shadow:0 0 0 0 rgba(129,140,248,0); } 50% { box-shadow:0 0 32px 12px rgba(129,140,248,.35); } 100% { box-shadow:0 0 16px 4px rgba(129,140,248,.15); } }
+  @keyframes star-spin { from { transform:rotate(0) scale(1); } 50% { transform:rotate(180deg) scale(1.2); } to { transform:rotate(360deg) scale(1); } }
+  @keyframes pulse-ring { 0% { box-shadow:0 0 0 0 rgba(129,140,248,.8); } 100% { box-shadow:0 0 0 10px rgba(129,140,248,0); } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+
+  @media (max-width:1023px) {
+    #roomView .side, #roomView .content { display:contents; }
+    .o-ball { order:1; } .o-cards { order:2; } .o-players { order:3; } .o-rules { order:4; } .o-invite { order:5; } .o-board { order:6; }
+  }
+  .btn { text-decoration:none; }
+  /* ── Home (Sorteios auth_layout) ────────────────────── */
+  .home { width:100%; max-width:28rem; margin:0 auto; padding:48px 16px; display:flex; flex-direction:column; gap:24px; flex:1; }
+  .auth { text-align:center; }
+  .auth svg { height:56px; width:56px; color:var(--indigo-600); }
+  .auth h1 { margin:20px 0 0; font-size:30px; font-weight:700; letter-spacing:-.025em; color:var(--gray-900); }
+  .auth p { margin:8px 0 0; color:var(--gray-600); }
+  .authcard .pbody { padding:32px 24px; }
+  @media (min-width:640px) { .authcard .pbody { padding:32px 40px; } }
+  .btn.block { width:100%; padding:10px 16px; }
+  .divider { position:relative; text-align:center; margin:24px 0; }
+  .divider::before { content:""; position:absolute; left:0; right:0; top:50%; border-top:1px solid var(--gray-300); }
+  .divider span { position:relative; background:#fff; padding:0 8px; color:var(--gray-500); font-size:14px; }
+  .hint { font-size:13px; color:var(--gray-400); margin:16px 0 0; text-align:center; }
+  .mono { font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing:.12em; font-weight:700; }
+  input.code-input { text-transform:uppercase; text-align:center; font-size:20px; margin-bottom:4px; }
+  input.code-input::placeholder { text-transform:none; letter-spacing:normal; font-weight:400; font-family:var(--font); font-size:15px; }
+
+  ul.list { list-style:none; margin:0; padding:0; }
+  ul.list li { display:flex; align-items:center; gap:12px; padding:10px 16px; border-top:1px solid var(--gray-100); }
+  ul.list li:first-child { border-top:0; }
+  ul.list a.row { display:flex; align-items:center; gap:12px; flex:1; min-width:0; text-decoration:none; color:inherit; }
+  ul.list a.row:hover .mono { color:var(--indigo-600); }
+  .badge.you { background:var(--indigo-100); color:var(--indigo-600); margin-left:0; }
+  .badge.host { background:var(--amber-50); color:var(--amber-700); margin-left:0; }
+
+  /* ── Participants ───────────────────────────────────── */
+  .avatar { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; font-size:13px; flex:none; position:relative; }
+  .avatar .dot { position:absolute; right:-2px; bottom:-2px; width:11px; height:11px; border-radius:50%; border:2px solid #fff; background:var(--gray-300); }
+  .avatar .dot.on { background:var(--green-500); }
+  .pinfo { min-width:0; flex:1; }
+  .pinfo .n { display:flex; align-items:center; gap:6px; font-size:14px; font-weight:600; color:var(--gray-900); min-width:0; }
+  .pinfo .n > span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pinfo .s { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; color:var(--gray-500); margin-top:1px; }
+  .pinfo input.field { padding:4px 8px; font-weight:600; }
+  .plist { max-height:420px; overflow-y:auto; }
+
+  /* ── Invite ─────────────────────────────────────────── */
+  .qr { padding:16px 16px 0; }
+  .qr img { display:block; width:100%; max-width:280px; height:auto; margin:0 auto; border-radius:8px; }
+  .bigcode { text-align:center; font-size:26px; color:var(--indigo-600); margin:4px 0 12px; }
+  .linkbox { display:flex; border:1px solid var(--gray-200); background:var(--gray-50); border-radius:8px; overflow:hidden; margin-bottom:12px; }
+  .linkbox input { flex:1; min-width:0; border:0; background:transparent; padding:8px 12px; font:inherit; font-size:12px; color:var(--gray-500); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .btn.gray { background:var(--gray-100); color:var(--gray-700); }
+  .btn.gray:hover:not(:disabled) { background:var(--gray-200); }
+  .tiny { border:0; background:transparent; border-radius:4px; padding:4px 8px; font-size:12px; color:var(--gray-400); }
+  .tiny:hover { background:var(--gray-100); color:var(--gray-600); }
+
+  /* ── Host controls ──────────────────────────────────── */
+  label.switch { display:flex; gap:12px; align-items:flex-start; margin-top:14px; padding-top:14px; border-top:1px solid var(--gray-100); cursor:pointer; }
+  label.switch input { appearance:none; -webkit-appearance:none; width:36px; height:20px; border-radius:999px; background:var(--gray-200); position:relative; flex:none; margin:1px 0 0; cursor:pointer; transition:background .2s; }
+  label.switch input::before { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgb(0 0 0 / .2); transition:transform .2s; }
+  label.switch input:checked { background:var(--indigo-600); }
+  label.switch input:checked::before { transform:translateX(16px); }
+  label.switch.ro, label.switch.ro input { cursor:default; }
+  label.switch.ro input:checked { background:var(--indigo-300); }
+  label.switch + label.switch { margin-top:12px; padding-top:0; border-top:0; }
+  .cc.missing { background:#fff; color:var(--amber-600); box-shadow:inset 0 0 0 2px var(--amber-400); border:0; outline:2px dashed var(--amber-400); outline-offset:-2px; box-shadow:none; }
+  .cgrid input:disabled { background:var(--indigo-50); border-color:transparent; }
+  label.switch b { display:block; font-size:14px; font-weight:500; color:var(--gray-700); }
+  label.switch small { display:block; font-size:12px; color:var(--gray-500); }
+  .chips.ro .chip { cursor:default; }
+  .chips.ro .chip:hover { background:#fff; }
+  .chips.ro .chip.on:hover { background:var(--indigo-600); }
+  .ro-note { font-size:12px; color:var(--gray-400); margin:10px 0 0; }
+  .cc.ro, .cell.ro { cursor:default; }
+  .cc.ro:hover:not(.on):not(.line):not(.need) { background:var(--gray-50); }
+  .cell.ro:hover:not(.on) { background:var(--gray-50); color:var(--gray-400); }
+  .waiting { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--gray-500); margin:16px 0 0; }
+  .waiting i { width:8px; height:8px; border-radius:50%; background:var(--indigo-400); animation:blink 1.4s ease-in-out infinite; flex:none; }
+  @keyframes blink { 50% { opacity:.25; } }
+  .overlay .who { color:#fff; font-size:26px; font-weight:700; margin:0 0 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="brand" href="/">
+      <!-- line-art bingo ball, in the spirit of the Sorteios hand-and-ballot mark -->
+      <svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="14"/>
+        <path d="M28 25v14h5.5a3.5 3.5 0 0 0 0-7H28h4.5a3.5 3.5 0 0 0 0-7z" stroke-width="3"/><path d="M14 20a22 22 0 0 1 8-8"/>
+      </svg>
+      <span>Lubien Bingos</span>
+    </a>
+    <div class="pill" id="pill" hidden>
+      <svg class="i" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM14.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM1.615 16.428a1.224 1.224 0 0 1-.569-1.175 6.002 6.002 0 0 1 11.908 0c.058.467-.172.92-.57 1.174A9.953 9.953 0 0 1 7 17a9.953 9.953 0 0 1-5.385-1.572ZM14.5 16h-.106c.07-.297.088-.611.048-.933a7.47 7.47 0 0 0-1.588-3.755 4.502 4.502 0 0 1 5.874 2.636.818.818 0 0 1-.36.98A7.465 7.465 0 0 1 14.5 16Z"/></svg>
+      <span id="onlineCount">1</span><span class="sub" data-i18n="inRoom"></span>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="pt">PT</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<!-- ── Home: create or join a room ───────────────────────── -->
+<div class="home" id="homeView" hidden>
+  <div class="auth">
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="14"/>
+      <path d="M28 25v14h5.5a3.5 3.5 0 0 0 0-7H28h4.5a3.5 3.5 0 0 0 0-7z" stroke-width="3"/><path d="M14 20a22 22 0 0 1 8-8"/>
+    </svg>
+    <h1>Lubien Bingos</h1>
+    <p data-i18n="tagline"></p>
+  </div>
+  <section class="panel authcard">
+    <div class="pbody">
+      <form id="joinForm">
+        <label class="label" for="joinCode" data-i18n="roomCode"></label>
+        <input class="field code-input mono" id="joinCode" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" data-i18n-ph="codePh">
+        <div class="err" id="joinErr"></div>
+        <button class="btn block" type="submit" data-i18n="joinRoom"></button>
+      </form>
+      <div class="divider"><span data-i18n="or"></span></div>
+      <button class="btn block" type="button" id="createRoom">
+        <svg class="i" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/></svg>
+        <span data-i18n="createRoom"></span>
+      </button>
+      <p class="hint" data-i18n="anonHint"></p>
+    </div>
+  </section>
+  <section class="panel" id="recentWrap" hidden>
+    <div class="phead"><h3 data-i18n="yourRooms"></h3></div>
+    <ul class="list" id="recentRooms"></ul>
+  </section>
+</div>
+
+<!-- ── Room not found ────────────────────────────────────── -->
+<div class="home" id="missingView" hidden>
+  <section class="panel authcard">
+    <div class="pbody" style="text-align:center">
+      <svg style="width:48px;height:48px;color:var(--gray-300)" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z"/></svg>
+      <h2 style="margin:12px 0 4px;font-size:18px" data-i18n="roomNotFound"></h2>
+      <p style="margin:0 0 20px;color:var(--gray-500)" data-i18n="roomNotFoundSub"></p>
+      <a class="btn" href="/" data-i18n="backHome"></a>
+    </div>
+  </section>
+</div>
+
+<!-- ── Room ──────────────────────────────────────────────── -->
+<main id="roomView" hidden>
+  <aside class="side">
+    <section class="panel o-ball">
+      <div class="phead"><h3 data-i18n="lastCalled"></h3><span class="badge" id="countBadge">0 / 75</span></div>
+      <div class="pbody">
+        <div class="now">
+          <div id="ball" class="ball empty">–</div>
+          <div style="min-width:0">
+            <div class="eyebrow" data-i18n="previous"></div>
+            <div class="recent" id="recent"></div>
+          </div>
+        </div>
+        <div id="callControls">
+          <form class="quick" id="quick">
+            <input class="field" id="qnum" type="number" inputmode="numeric" min="1" max="75" autocomplete="off" data-i18n-ph="numberPh">
+            <button class="btn lg" type="submit">
+              <svg class="i" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/></svg>
+              <span data-i18n="mark"></span>
+            </button>
+          </form>
+          <div class="row-actions">
+            <button class="btn ghost" id="undo" type="button">
+              <svg class="i" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.793 2.232a.75.75 0 0 1-.025 1.06L3.622 7.25h10.003a5.375 5.375 0 0 1 0 10.75H10.75a.75.75 0 0 1 0-1.5h2.875a3.875 3.875 0 0 0 0-7.75H3.622l4.146 3.957a.75.75 0 0 1-1.036 1.085l-5.5-5.25a.75.75 0 0 1 0-1.085l5.5-5.25a.75.75 0 0 1 1.06.025Z" clip-rule="evenodd"/></svg>
+              <span data-i18n="undo"></span>
+            </button>
+            <button class="btn ghost" id="reset" type="button"></button>
+          </div>
+        </div>
+        <p class="waiting" id="waitingHost" hidden><i></i><span data-i18n="waitingHost"></span></p>
+      </div>
+    </section>
+
+    <section class="panel o-rules">
+      <div class="phead"><h3 data-i18n="winsOn"></h3></div>
+      <div class="pbody">
+        <div class="chips" id="rules"></div>
+        <p class="ro-note" id="rulesNote" hidden data-i18n="hostOnlyRules"></p>
+        <label class="switch" id="freeWrap">
+          <input type="checkbox" id="freeToggle">
+          <span><b data-i18n="freeCenter"></b><small data-i18n="freeCenterHint"></small></span>
+        </label>
+        <label class="switch" id="openWrap" hidden>
+          <input type="checkbox" id="openToggle">
+          <span><b data-i18n="openCalling"></b><small data-i18n="openCallingHint"></small></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel o-invite">
+      <div class="phead">
+        <h3 data-i18n="invite"></h3>
+        <button class="tiny" type="button" id="qrToggle"></button>
+      </div>
+      <div class="qr" id="qrPanel"><img id="qrImg" alt="QR code" width="280" height="280"></div>
+      <div class="pbody">
+        <div class="bigcode mono" id="bigCode"></div>
+        <div class="linkbox"><input id="inviteLink" readonly></div>
+        <div class="grid2">
+          <button class="btn" type="button" id="copyLink">
+            <svg class="i" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M12.232 4.232a2.5 2.5 0 0 1 3.536 3.536l-1.225 1.224a.75.75 0 0 0 1.061 1.06l1.224-1.224a4 4 0 0 0-5.656-5.656l-3 3a4 4 0 0 0 .225 5.865.75.75 0 0 0 .977-1.138 2.5 2.5 0 0 1-.142-3.667l3-3Z"/><path d="M11.603 7.963a.75.75 0 0 0-.977 1.138 2.5 2.5 0 0 1 .142 3.667l-3 3a2.5 2.5 0 0 1-3.536-3.536l1.225-1.224a.75.75 0 0 0-1.061-1.06l-1.224 1.224a4 4 0 1 0 5.656 5.656l3-3a4 4 0 0 0-.225-5.865Z"/></svg>
+            <span id="copyLabel"></span>
+          </button>
+          <a class="btn gray" id="qrDownload" target="_blank" rel="noopener" data-i18n="openQr"></a>
+        </div>
+      </div>
+    </section>
+
+  </aside>
+
+  <div class="content">
+    <section class="panel o-cards">
+      <div class="phead">
+        <h2><span data-i18n="myCards"></span><span class="badge" id="cardCount">0</span></h2>
+        <button class="btn" id="addCard" type="button">
+          <svg class="i" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/></svg>
+          <span data-i18n="addCard"></span>
+        </button>
+      </div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <section class="panel o-players">
+      <div class="phead"><h3><span data-i18n="participants"></span><span class="badge" id="playerCount">0</span></h3></div>
+      <ul class="list plist" id="players"></ul>
+    </section>
+    <section class="panel o-board">
+      <button class="toggle-head" id="boardToggle" type="button" aria-expanded="false" aria-controls="boardWrap">
+        <span class="t" data-i18n="board"></span>
+        <svg class="i" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+      </button>
+      <div id="boardWrap" hidden>
+        <div class="board" id="board"></div>
+        <div class="legend">
+          <span><i style="background:var(--indigo-600)"></i><span data-i18n="legendCalled"></span></span>
+          <span><i style="background:var(--green-500);border-radius:50%"></i><span data-i18n="legendMine"></span></span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span>&copy; <span id="year"></span> Lubien Bingos.</span>
+  <span><span data-i18n="madeBy"></span> <a href="https://github.com/lubien" target="_blank" rel="noopener">Lubien</a>.</span>
+</footer>
+
+<div id="overlay" class="overlay" hidden></div>
+
+<script>
+// ---------- i18n ----------
+const I18N = {
+  pt: {
+    tagline: "Crie ou entre em uma sala", roomCode: "Código da sala", codePh: "Ex.: K7P2QX", joinRoom: "Entrar na sala", or: "ou",
+    createRoom: "Criar uma sala", anonHint: "Sem cadastro: você entra anônimo e pode escolher um nome depois.",
+    yourRooms: "Suas salas", hostBadge: "Anfitrião", you: "Você", forget: "Esquecer", roomNotFound: "Sala não encontrada",
+    roomNotFoundSub: "Confira o código ou crie uma nova sala.", backHome: "Voltar ao início", enterCode: "Digite o código da sala",
+    inRoom: "na sala", invite: "Convidar pessoas", hideQr: "Esconder QR", showQr: "Mostrar QR", copyLink: "Copiar link", copied: "Copiado!",
+    openQr: "Abrir QR", participants: "Participantes", playerN: n => `Jogador ${n}`, cardsN: n => n === 1 ? "1 cartela" : `${n} cartelas`,
+    noCardsYet: "sem cartelas", editName: "Editar nome", nameField: "Seu nome (opcional)", waitingHost: "Aguardando o anfitrião cantar os números…",
+    openCalling: "Todos podem cantar números", openCallingHint: "Útil quando todo mundo ouve as pedras num bingo de verdade.",
+    hostOnlyRules: "Só o anfitrião muda o que vale.", youWon: "Você ganhou!", somethingWrong: "Algo deu errado. Tente de novo.",
+    called: "cantadas", lastCalled: "Última pedra", previous: "Anteriores", numberPh: "Número cantado…", mark: "Marcar",
+    undo: "Desfazer", newRound: "Nova rodada", tapAgain: "Toque de novo p/ limpar", winsOn: "O que vale",
+    rules: { row: "Linha", col: "Coluna", diag: "Diagonal", full: "Cartela cheia" },
+    myCards: "Minhas cartelas", addCard: "Cartela", board: "Painel 1–75", legendCalled: "Cantada", legendMine: "Está nas minhas cartelas",
+    emptyCards: "Nenhuma cartela ainda — adicione uma para começar.", none: "nenhuma ainda",
+    card: "Cartela", cardN: n => `Cartela ${n}`, edit: "Editar", free: "LIVRE", freePh: "livre",
+    marked: (m, t) => `${m}/${t} marcados`, oneLeft: "falta 1!", nLeft: n => `faltam ${n}`, pickRules: "escolha o que vale",
+    fullCard: "Cartela cheia!", units: { row: ["linha", "linhas"], col: ["coluna", "colunas"], diag: ["diagonal", "diagonais"] },
+    namePh: "Nome / nº da cartela", colRange: (l, lo, hi) => `${l} vai de ${lo} a ${hi}`, dup: n => `${n} repetido`,
+    fillAll: "Preencha os 24 números (o centro é livre)", fillAll25: "Preencha os 25 números (sem casa livre)",
+    freeCenter: "Centro livre", freeCenterHint: "A casa do meio já vem marcada. Desligue para cartelas com 25 números.",
+    missingCenter: "falta o número do centro — edite a cartela", save: "Salvar", cancel: "Cancelar", del: "Excluir", confirmDel: "Confirmar exclusão",
+    bingoFor: "Temos um vencedor", keepPlaying: "Continuar jogando", close: "Fechar", madeBy: "Feito por",
+  },
+  en: {
+    tagline: "Create or join a room", roomCode: "Room code", codePh: "e.g. K7P2QX", joinRoom: "Join room", or: "or",
+    createRoom: "Create a room", anonHint: "No sign-up: you join anonymously and can pick a name later.",
+    yourRooms: "Your rooms", hostBadge: "Host", you: "You", forget: "Forget", roomNotFound: "Room not found",
+    roomNotFoundSub: "Check the code or create a new room.", backHome: "Back to start", enterCode: "Type the room code",
+    inRoom: "in the room", invite: "Invite people", hideQr: "Hide QR", showQr: "Show QR", copyLink: "Copy link", copied: "Copied!",
+    openQr: "Open QR", participants: "Participants", playerN: n => `Player ${n}`, cardsN: n => n === 1 ? "1 card" : `${n} cards`,
+    noCardsYet: "no cards", editName: "Edit name", nameField: "Your name (optional)", waitingHost: "Waiting for the host to call numbers…",
+    openCalling: "Everyone can call numbers", openCallingHint: "Handy when everybody hears the balls at a real-life bingo.",
+    hostOnlyRules: "Only the host changes what wins.", youWon: "You won!", somethingWrong: "Something went wrong. Try again.",
+    called: "called", lastCalled: "Last ball", previous: "Previous", numberPh: "Called number…", mark: "Mark",
+    undo: "Undo", newRound: "New round", tapAgain: "Tap again to clear", winsOn: "Wins on",
+    rules: { row: "Row", col: "Column", diag: "Diagonal", full: "Full card" },
+    myCards: "My cards", addCard: "Card", board: "Board 1–75", legendCalled: "Called", legendMine: "On one of my cards",
+    emptyCards: "No cards yet — add one to get started.", none: "none yet",
+    card: "Card", cardN: n => `Card ${n}`, edit: "Edit", free: "FREE", freePh: "free",
+    marked: (m, t) => `${m}/${t} marked`, oneLeft: "1 to go!", nLeft: n => `${n} to go`, pickRules: "pick what wins",
+    fullCard: "Full card!", units: { row: ["row", "rows"], col: ["column", "columns"], diag: ["diagonal", "diagonals"] },
+    namePh: "Card name / number", colRange: (l, lo, hi) => `${l} goes from ${lo} to ${hi}`, dup: n => `${n} repeated`,
+    fillAll: "Fill in all 24 numbers (the center is free)", fillAll25: "Fill in all 25 numbers (no free space)",
+    freeCenter: "Free center", freeCenterHint: "The middle square starts marked. Turn off for cards with 25 numbers.",
+    missingCenter: "center number missing — edit the card", save: "Save", cancel: "Cancel", del: "Delete", confirmDel: "Confirm delete",
+    bingoFor: "We have a winner", keepPlaying: "Keep playing", close: "Close", madeBy: "Made by",
+  },
+};
+const params = new URLSearchParams(location.search);
+function pickLang() {
+  if (I18N[params.get("lang")]) return params.get("lang");
+  try { const s = localStorage.getItem("lang"); if (I18N[s]) return s; } catch {}
+  return (navigator.language || "pt").toLowerCase().startsWith("pt") ? "pt" : "en";
+}
+let lang = pickLang(), T = I18N[lang];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function applyLang() {
+  T = I18N[lang];
+  document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = T[el.dataset.i18n]);
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = T[el.dataset.i18nPh]);
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+  if (!armed) disarm();
+  $("copyLabel").textContent = T.copyLink;
+  $("qrToggle").textContent = qrShown ? T.hideQr : T.showQr;
+  if (view === "home") renderRecent();
+  if (room) render();
+  if (overlayKey) showOverlay(overlayKey);
+}
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => {
+  lang = b.dataset.lang; try { localStorage.setItem("lang", lang); } catch {}
+  applyLang();
+});
+
+// ---------- local room memory (anonymous identity per room) ----------
+const LS = "bingos:rooms";
+const myRooms = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } };
+const saveMyRooms = r => { try { localStorage.setItem(LS, JSON.stringify(r)); } catch {} };
+function remember(code, patch) { const r = myRooms(); r[code] = { ...(r[code] || {}), ...patch, at: Date.now() }; saveMyRooms(r); }
+
+// ---------- API ----------
+let code = null, token = null;
+async function api(method, path, body) {
+  const r = await fetch(path, {
+    method, headers: { "Content-Type": "application/json", ...(token ? { "X-Player-Token": token } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  let data = null; try { data = await r.json(); } catch {}
+  return { ok: r.ok, status: r.status, data };
+}
+
+// ---------- views ----------
+let view = null;
+function show(v) {
+  view = v;
+  $("homeView").hidden = v !== "home"; $("missingView").hidden = v !== "missing"; $("roomView").hidden = v !== "room";
+  $("pill").hidden = v !== "room";
+}
+
+function renderRecent() {
+  const r = myRooms(), list = Object.entries(r).sort((a, b) => b[1].at - a[1].at).slice(0, 8);
+  $("recentWrap").hidden = !list.length;
+  const ul = $("recentRooms"); ul.innerHTML = "";
+  for (const [c, info] of list) {
+    const li = document.createElement("li");
+    li.innerHTML = `<a class="row" href="/rooms/${esc(c)}"><span class="mono">${esc(c)}</span>${info.host ? `<span class="badge host">${T.hostBadge}</span>` : ""}</a>`;
+    const x = btn(ICON.x16, () => { const m = myRooms(); delete m[c]; saveMyRooms(m); renderRecent(); }, "icon-btn del", true);
+    x.title = T.forget; x.setAttribute("aria-label", T.forget);
+    li.append(x); ul.append(li);
+  }
+}
+
+$("joinForm").onsubmit = async e => {
+  e.preventDefault();
+  const c = $("joinCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!c) { $("joinErr").textContent = T.enterCode; return; }
+  const r = await api("GET", `/api/rooms/${c}`);
+  if (r.status === 404) { $("joinErr").textContent = T.roomNotFound; return; }
+  location.href = `/rooms/${c}`;
+};
+$("joinCode").oninput = () => $("joinErr").textContent = "";
+$("createRoom").onclick = async () => {
+  const b = $("createRoom"); b.disabled = true;
+  const r = await api("POST", "/api/rooms", {});
+  if (!r.ok) { b.disabled = false; $("joinErr").textContent = T.somethingWrong; return; }
+  remember(r.data.room.code, { token: r.data.token, host: true });
+  location.href = `/rooms/${r.data.room.code}`;
+};
+
+// ---------- game logic ----------
+const L = "BINGO";
+const letter = n => L[Math.floor((n - 1) / 15)];
+const colRange = c => [c * 15 + 1, c * 15 + 15];
+const LINES = [];
+for (let i = 0; i < 5; i++) {
+  LINES.push({ type: "row", cells: [0,1,2,3,4].map(j => i * 5 + j) });
+  LINES.push({ type: "col", cells: [0,1,2,3,4].map(j => j * 5 + i) });
+}
+LINES.push({ type: "diag", cells: [0,6,12,18,24] }, { type: "diag", cells: [4,8,12,16,20] });
+const ALL = { type: "full", cells: [...Array(25).keys()] };
+const RULE_KEYS = ["row", "col", "diag", "full"];
+
+let room = null;        // server view of the room
+let pending = 0;
+const editing = {};     // card id -> {name, vals:[25 strings], isNew}
+let editingName = false;
+let lastBall = null;
+let wins = null;        // "playerId:cardId" -> win signature; null until the first load
+let overlayKey = null;
+let qrShown = true;
+
+const ICON = {
+  pencil: `<svg class="i" viewBox="0 0 20 20" fill="currentColor"><path d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z"/></svg>`,
+  check: `<svg class="i" style="width:14px;height:14px" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/></svg>`,
+  trash: `<svg class="i" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>`,
+  ticket: `<svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z"/></svg>`,
+  x: `<svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`,
+  x16: `<svg class="i" viewBox="0 0 20 20" fill="currentColor"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"/></svg>`,
+};
+const RESET_ICON = `<svg class="i" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 0 1-9.201 2.466l-.312-.311h2.433a.75.75 0 0 0 0-1.5H3.989a.75.75 0 0 0-.75.75v4.242a.75.75 0 0 0 1.5 0v-2.43l.31.31a7 7 0 0 0 11.712-3.138.75.75 0 0 0-1.449-.39Zm1.23-3.723a.75.75 0 0 0 .219-.53V2.929a.75.75 0 0 0-1.5 0V5.36l-.31-.31A7 7 0 0 0 3.239 8.188a.75.75 0 1 0 1.448.389A5.5 5.5 0 0 1 13.89 6.11l.311.31h-2.432a.75.75 0 0 0 0 1.5h4.243a.75.75 0 0 0 .53-.219Z" clip-rule="evenodd"/></svg>`;
+
+const me = () => room && room.players.find(p => p.id === room.me);
+const myCards = () => (me() || {}).cards || [];
+const displayName = p => p.name || T.playerN(p.n);
+const AVATAR_COLORS = ["#4f46e5", "#7c3aed", "#db2777", "#ea580c", "#16a34a", "#0891b2", "#2563eb", "#c026d3"];
+const avatarColor = id => AVATAR_COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR_COLORS.length];
+
+// ---------- painel 1–75 ----------
+const board = $("board");
+const cells = {};
+for (let r = 0; r < 5; r++) {
+  const h = document.createElement("div");
+  h.className = "letter"; h.textContent = L[r]; board.append(h);
+  for (let c = 1; c <= 15; c++) {
+    const n = r * 15 + c, b = document.createElement("button");
+    b.className = "cell"; b.textContent = n; b.onclick = () => room && room.canCall && call("toggle", n);
+    cells[n] = b; board.append(b);
+  }
+}
+$("boardToggle").onclick = () => { const w = $("boardWrap"); w.hidden = !w.hidden; $("boardToggle").setAttribute("aria-expanded", String(!w.hidden)); };
+
+// cells are stored row-major (index = row*5 + col); 0 = livre
+const freeOn = () => room.free !== false;
+const isFreeCell = i => i === 12 && freeOn();
+function analyse(card, set) {
+  const rules = room.rules;
+  const hit = card.nums.map((n, i) => isFreeCell(i) || (n !== 0 && set.has(n)));
+  const active = [...LINES.filter(l => rules[l.type]), ...(rules.full ? [ALL] : [])];
+  const done = active.filter(l => l.cells.every(i => hit[i]));
+  const lineCells = new Set(done.flatMap(l => l.cells));
+  let best = Infinity, need = new Set();
+  for (const l of active) {
+    const miss = l.cells.filter(i => !hit[i]);
+    if (!miss.length) continue;
+    if (miss.length < best) { best = miss.length; need = new Set(miss); }
+    else if (miss.length === best) miss.forEach(i => need.add(i));
+  }
+  const marked = hit.filter((h, i) => h && !isFreeCell(i)).length;
+  const total = freeOn() ? 24 : 25;
+  const won = done.length > 0;
+  const missingCenter = !freeOn() && card.nums[12] === 0;
+  return { missingCenter, hit, done, lineCells, won, best: won || best === Infinity ? 0 : best, need: won ? new Set() : need, marked, total, none: !active.length };
+}
+
+const doneLabel = done => {
+  if (done.some(l => l.type === "full")) return T.fullCard;
+  const counts = {};
+  done.forEach(l => counts[l.type] = (counts[l.type] || 0) + 1);
+  return "BINGO! " + Object.entries(counts).map(([t, c]) => c > 1 ? `${c} ${T.units[t][1]}` : T.units[t][0]).join(" + ");
+};
+
+// ---------- render ----------
+function render() {
+  if (!room) return;
+  const { called } = room;
+  const set = new Set(called), last = called[called.length - 1];
+  const mine = new Set(myCards().flatMap(c => c.nums));
+
+  for (let n = 1; n <= 75; n++) {
+    cells[n].classList.toggle("on", set.has(n));
+    cells[n].classList.toggle("mine", mine.has(n));
+    cells[n].classList.toggle("newest", n === last);
+    cells[n].classList.toggle("ro", !room.canCall);
+    cells[n].tabIndex = room.canCall ? 0 : -1;
+  }
+  const ball = $("ball");
+  if (last) {
+    ball.className = "ball" + (last !== lastBall && lastBall !== null ? " pop" : "");
+    ball.innerHTML = `<div><small>${letter(last)}</small>${last}</div>`;
+  } else { ball.className = "ball empty"; ball.textContent = "–"; }
+  lastBall = last ?? 0;
+  $("countBadge").textContent = `${called.length} / 75`;
+  const prev = called.slice(-11, -1).reverse();
+  $("recent").innerHTML = prev.length ? prev.map(n => `<span>${letter(n)}${n}</span>`).join("") : `<em style="color:var(--gray-400);font-size:13px">${T.none}</em>`;
+  $("undo").disabled = !called.length;
+  $("callControls").hidden = !room.canCall;
+  $("waitingHost").hidden = room.canCall;
+
+  renderRules();
+  renderPlayers(set);
+  renderCards(set, last);
+  detectWins(set);
+}
+
+function renderRules() {
+  const wrap = $("rules");
+  wrap.innerHTML = "";
+  wrap.classList.toggle("ro", !room.host);
+  for (const k of RULE_KEYS) {
+    const on = room.rules[k];
+    const b = btn((on ? ICON.check : "") + `<span>${T.rules[k]}</span>`, () => {
+      if (!room.host) return;
+      act("settings", { rules: { ...room.rules, [k]: !on } }, () => room.rules = { ...room.rules, [k]: !on });
+    }, "chip" + (on ? " on" : ""), true);
+    b.setAttribute("aria-pressed", String(!!on));
+    if (!room.host) b.setAttribute("aria-disabled", "true");
+    wrap.append(b);
+  }
+  $("rulesNote").hidden = room.host;
+  $("openWrap").hidden = !room.host;
+  $("openToggle").checked = !!room.open;
+  $("freeToggle").checked = freeOn();
+  $("freeToggle").disabled = !room.host;
+  $("freeWrap").classList.toggle("ro", !room.host);
+}
+$("freeToggle").onchange = e => { const v = e.target.checked; act("settings", { free: v }, () => { room.free = v; }); };
+$("openToggle").onchange = e => { const v = e.target.checked; act("settings", { open: v }, () => { room.open = v; room.canCall = true; }); };
+
+function renderPlayers(set) {
+  const online = room.players.filter(p => p.online).length;
+  $("onlineCount").textContent = online;
+  $("playerCount").textContent = room.players.length;
+  if (editingName) return; // don't clobber the name input while typing
+  const ul = $("players"); ul.innerHTML = "";
+  const ordered = [...room.players].sort((a, b) => (b.id === room.me) - (a.id === room.me) || (b.online - a.online) || a.n - b.n);
+  for (const p of ordered) {
+    const li = document.createElement("li");
+    const name = displayName(p);
+    let best = Infinity, won = false;
+    for (const c of p.cards) { const a = analyse(c, set); if (a.won) won = true; else if (!a.none && a.best) best = Math.min(best, a.best); }
+    const status = won ? `<span class="tag win">${ICON.check}BINGO!</span>` : best === 1 ? `<span class="tag near">${T.oneLeft}</span>` : "";
+    li.innerHTML = `
+      <div class="avatar" style="background:${avatarColor(p.id)}">${esc((name.trim()[0] || "?").toUpperCase())}<span class="dot${p.online ? " on" : ""}" title="${p.online ? "online" : "offline"}"></span></div>
+      <div class="pinfo">
+        <div class="n"><span></span>${p.id === room.me ? `<span class="badge you">${T.you}</span>` : ""}${p.host ? `<span class="badge host">${T.hostBadge}</span>` : ""}</div>
+        <div class="s"><span>${p.cards.length ? T.cardsN(p.cards.length) : T.noCardsYet}</span>${status}</div>
+      </div>`;
+    li.querySelector(".n span").textContent = name;
+    if (p.id === room.me) {
+      const e = btn(ICON.pencil, () => startNameEdit(li, p), "icon-btn", true);
+      e.title = T.editName; e.setAttribute("aria-label", T.editName);
+      li.append(e);
+    }
+    ul.append(li);
+  }
+}
+
+function startNameEdit(li, p) {
+  editingName = true;
+  const n = li.querySelector(".n");
+  const inp = document.createElement("input");
+  inp.className = "field"; inp.value = p.name; inp.placeholder = T.nameField; inp.maxLength = 40;
+  n.replaceWith(inp); li.querySelector(".icon-btn").remove();
+  inp.focus();
+  let done = false;
+  const finish = save => {
+    if (done) return; done = true; editingName = false;
+    const v = inp.value.trim();
+    if (save && v !== p.name) act("me", { name: v }, () => { me().name = v; });
+    else render();
+  };
+  inp.onkeydown = e => { if (e.key === "Enter") finish(true); if (e.key === "Escape") finish(false); };
+  inp.onblur = () => finish(true);
+}
+
+function renderCards(set, last) {
+  const wrap = $("cards");
+  const focused = document.activeElement;
+  const focusKey = focused && focused.dataset ? focused.dataset.key : null;
+  wrap.innerHTML = "";
+  const cards = myCards();
+  $("cardCount").textContent = cards.length;
+  const ids = new Set(cards.map(c => c.id));
+  Object.keys(editing).forEach(id => { if (!ids.has(id) && !editing[id].isNew) delete editing[id]; });
+  const list = [...cards, ...Object.entries(editing).filter(([id, e]) => e.isNew && !ids.has(id)).map(([id, e]) => ({ id, name: e.name, nums: Array(25).fill(0) }))];
+
+  if (!list.length) wrap.innerHTML = `<div class="empty-state">${ICON.ticket}<p>${T.emptyCards}</p></div>`;
+
+  for (const card of list) {
+    const el = document.createElement("div");
+    el.className = "card";
+    const ed = editing[card.id];
+    if (ed) el.append(editView(card, ed));
+    else {
+      const a = analyse(card, set);
+      if (a.won) el.classList.add("win"); else if (a.best === 1) el.classList.add("near");
+      el.append(playView(card, a, last));
+    }
+    wrap.append(el);
+  }
+  if (focusKey) { const f = wrap.querySelector(`[data-key="${focusKey}"]`); if (f) { f.focus(); if (f.setSelectionRange && f.type === "text") f.setSelectionRange(f.value.length, f.value.length); } }
+}
+
+// celebrate when any card in the room gains a line it didn't have before
+function detectWins(set) {
+  const next = {}; let fresh = null;
+  for (const p of room.players) for (const c of p.cards) {
+    const a = analyse(c, set);
+    if (!a.won) continue;
+    const key = `${p.id}:${c.id}`;
+    next[key] = a.done.map(l => l.cells.join("."));
+    const before = new Set((wins && wins[key]) || []);
+    if (wins && next[key].some(s => !before.has(s)) && (!fresh || p.id === room.me)) fresh = key;
+  }
+  wins = next;
+  if (fresh) showOverlay(fresh);
+}
+
+function miniGrid(card, a, last, clickable) {
+  const g = document.createElement("div"); g.className = "cgrid";
+  for (const ch of L) { const h = document.createElement("div"); h.className = "hd"; h.textContent = ch; g.append(h); }
+  card.nums.forEach((n, i) => {
+    const c = document.createElement("button");
+    c.type = "button"; c.className = "cc";
+    if (isFreeCell(i)) { c.classList.add("free"); c.textContent = T.free; c.disabled = true; }
+    else if (n === 0) { c.classList.add("missing"); c.textContent = "?"; c.disabled = true; }
+    else {
+      c.textContent = n;
+      if (clickable && room.canCall) c.onclick = () => call("toggle", n);
+      else { c.tabIndex = -1; c.classList.add("ro"); }
+    }
+    if (a.hit[i]) c.classList.add("on");
+    if (a.lineCells.has(i)) c.classList.add("line");
+    if (clickable && a.need.has(i) && a.best <= 2) c.classList.add("need");
+    if (clickable && n && n === last) c.classList.add("newest");
+    g.append(c);
+  });
+  return g;
+}
+
+function playView(card, a, last) {
+  const frag = document.createDocumentFragment();
+  const head = document.createElement("div"); head.className = "card-head";
+  const nm = document.createElement("span"); nm.className = "name"; nm.textContent = card.name || T.card;
+  const edit = btn(ICON.pencil, () => { editing[card.id] = { name: card.name, vals: card.nums.map(n => n ? String(n) : "") }; render(); }, "icon-btn", true);
+  edit.title = T.edit; edit.setAttribute("aria-label", T.edit);
+  head.append(nm, edit); frag.append(head);
+  frag.append(miniGrid(card, a, last, true));
+
+  const st = document.createElement("div"); st.className = "status";
+  const m = `<span>${T.marked(a.marked, a.total)}</span>`;
+  if (a.missingCenter) st.innerHTML = `<span class="tag near">${T.missingCenter}</span>`;
+  else if (a.won) st.innerHTML = `<span class="tag win">${ICON.check}${doneLabel(a.done)}</span>${m}`;
+  else if (a.none) st.innerHTML = `${m}<span>· ${T.pickRules}</span>`;
+  else st.innerHTML = `${m}${a.best === 1 ? `<span class="tag near">${T.oneLeft}</span>` : `<span>· ${T.nLeft(a.best)}</span>`}`;
+  frag.append(st);
+  return frag;
+}
+
+function editView(card, ed) {
+  const frag = document.createDocumentFragment();
+  const head = document.createElement("div"); head.className = "card-head";
+  const name = document.createElement("input");
+  name.className = "field"; name.placeholder = T.namePh; name.value = ed.name || ""; name.dataset.key = card.id + ":name"; name.maxLength = 40;
+  name.oninput = () => ed.name = name.value;
+  head.append(name); frag.append(head);
+
+  const g = document.createElement("div"); g.className = "cgrid";
+  for (const ch of L) { const h = document.createElement("div"); h.className = "hd"; h.textContent = ch; g.append(h); }
+  const inputs = [];
+  ed.vals.forEach((v, i) => {
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.inputMode = "numeric"; inp.value = v; inp.dataset.key = card.id + ":" + i;
+    if (isFreeCell(i)) { inp.placeholder = T.freePh; inp.value = ""; inp.disabled = true; }
+    inp.oninput = () => {
+      inp.value = inp.value.replace(/\D/g, "").slice(0, 2);
+      ed.vals[i] = inp.value; mark();
+      // auto-advance down the column (cartelas are read column by column)
+      const hi = colRange(i % 5)[1];
+      if (inp.value && Number(inp.value) * 10 > hi) {
+        let next = i + 5 < 25 ? i + 5 : (i % 5 < 4 ? (i % 5) + 1 : -1);
+        if (next === 12 && freeOn()) next = 17;
+        if (next >= 0) inputs[next].focus();
+      }
+    };
+    inputs.push(inp); g.append(inp);
+  });
+  frag.append(g);
+  const err = document.createElement("div"); err.className = "err"; frag.append(err);
+
+  function mark() {
+    const seen = {}; let msg = "";
+    ed.vals.forEach((v, i) => {
+      const n = Number(v), [lo, hi] = colRange(i % 5);
+      let bad = false;
+      if (v !== "" && !isFreeCell(i)) {
+        if (n < lo || n > hi) { bad = true; msg = msg || T.colRange(L[i % 5], lo, hi); }
+        if (seen[n]) { bad = true; msg = msg || T.dup(n); }
+        seen[n] = 1;
+      }
+      inputs[i].classList.toggle("bad", bad);
+    });
+    err.textContent = msg;
+    return !msg;
+  }
+  mark();
+
+  const exists = myCards().some(x => x.id === card.id);
+  const actions = document.createElement("div"); actions.className = "edit-actions";
+  actions.append(
+    btn(T.save, () => {
+      if (!mark()) return;
+      if (ed.vals.some((v, i) => v === "" && !isFreeCell(i))) { err.textContent = freeOn() ? T.fillAll : T.fillAll25; return; }
+      const c = { id: card.id, name: ed.name || "", nums: ed.vals.map(v => v === "" ? 0 : Number(v)) };
+      delete editing[card.id];
+      act("card", c, () => { const mc = me().cards, i = mc.findIndex(x => x.id === c.id); if (i >= 0) mc[i] = c; else mc.push(c); });
+    }, "btn"),
+    btn(T.cancel, () => { delete editing[card.id]; render(); }, "btn ghost"),
+  );
+  if (exists) {
+    const del = btn(ICON.trash + `<span>${T.del}</span>`, () => {
+      if (del.dataset.armed) { delete editing[card.id]; act("card-delete", { id: card.id }, () => { me().cards = me().cards.filter(x => x.id !== card.id); }); return; }
+      del.dataset.armed = 1; del.innerHTML = ICON.trash + `<span>${T.confirmDel}</span>`; del.className = "btn danger";
+    }, "btn ghost", true);
+    del.style.marginLeft = "auto";
+    actions.append(del);
+  }
+  frag.append(actions);
+  return frag;
+}
+
+function btn(label, fn, cls, html) {
+  const b = document.createElement("button"); b.type = "button"; b.className = cls;
+  if (html) b.innerHTML = label; else b.textContent = label;
+  b.onclick = fn; return b;
+}
+
+// ---------- BINGO overlay ----------
+const overlay = $("overlay");
+function showOverlay(key) {
+  const [pid, cid] = key.split(":");
+  const p = room.players.find(x => x.id === pid), card = p && p.cards.find(c => c.id === cid);
+  const a = card && analyse(card, new Set(room.called));
+  if (!a || !a.won) { hideOverlay(); return; }
+  overlayKey = key;
+  const sparks = [
+    ["10%", "8%", 6, "#818cf8", .5, 0], ["18%", "85%", 4, "#d8b4fe", .6, .7], ["35%", "6%", 8, "#a5b4fc", .3, 1.4],
+    ["25%", "90%", 6, "#fff", .2, 2.1], ["78%", "12%", 4, "#c084fc", .4, .4], ["70%", "88%", 8, "#c7d2fe", .25, 1.1],
+    ["50%", "25%", 4, "#fff", .15, 1.8], ["62%", "75%", 6, "#d8b4fe", .35, .9],
+  ].map(([t, l, s, c, o, d]) => `<div class="spark" style="top:${t};left:${l};width:${s}px;height:${s}px;background:${c};opacity:${o};animation-delay:${d}s"></div>`).join("");
+  const label = doneLabel(a.done).replace(/^BINGO! /, "");
+  overlay.innerHTML = `${sparks}
+    <button class="x" type="button" aria-label="${T.close}">${ICON.x}</button>
+    <div class="eyebrow">${pid === room.me ? T.youWon : T.bingoFor}</div>
+    <h2>BINGO!</h2>
+    <div class="winner">
+      <p class="who"></p>
+      <div class="wcard"><div class="name"></div></div>
+      <div class="what">${label[0].toUpperCase() + label.slice(1)}</div>
+      <button class="btn" type="button" id="keep">🎉 ${T.keepPlaying}</button>
+    </div>`;
+  overlay.querySelector(".who").textContent = displayName(p);
+  overlay.querySelector(".wcard .name").textContent = card.name || T.card;
+  overlay.querySelector(".wcard").append(miniGrid(card, a, null, false));
+  overlay.querySelector(".x").onclick = hideOverlay;
+  overlay.querySelector("#keep").onclick = hideOverlay;
+  overlay.hidden = false;
+  overlay.querySelector("#keep").focus();
+}
+function hideOverlay() { overlay.hidden = true; overlay.innerHTML = ""; overlayKey = null; }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !overlay.hidden) hideOverlay(); });
+
+// ---------- sync ----------
+async function act(action, body, optimistic) {
+  pending++;
+  if (optimistic) { try { optimistic(); } catch {} render(); }
+  try {
+    const r = await api("POST", `/api/rooms/${code}/${action}`, body);
+    if (r.ok && r.data && r.data.room) room = r.data.room;
+  } catch {}
+  pending--;
+  render();
+}
+function call(op, n) {
+  act("call", { op, n }, () => {
+    const c = room.called;
+    if (op === "toggle") room.called = c.includes(n) ? c.filter(x => x !== n) : [...c, n];
+    else if (op === "add" && !c.includes(n)) room.called = [...c, n];
+    else if (op === "undo") room.called = c.slice(0, -1);
+    else if (op === "reset") room.called = [];
+  });
+}
+
+$("quick").onsubmit = e => {
+  e.preventDefault();
+  const inp = $("qnum"), n = Number(inp.value);
+  if (n >= 1 && n <= 75 && !room.called.includes(n)) call("add", n);
+  inp.value = ""; inp.focus();
+};
+$("undo").onclick = () => call("undo");
+$("addCard").onclick = () => {
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  editing[id] = { isNew: true, name: T.cardN(myCards().length + 1), vals: Array(25).fill("") };
+  render();
+  document.querySelector(`[data-key="${id}:0"]`)?.focus();
+};
+const reset = $("reset");
+let armed = null;
+function disarm() { armed = null; reset.innerHTML = RESET_ICON + `<span>${T.newRound}</span>`; reset.className = "btn ghost"; }
+reset.onclick = () => {
+  if (armed) { clearTimeout(armed); disarm(); call("reset"); return; }
+  reset.textContent = T.tapAgain; reset.className = "btn danger";
+  armed = setTimeout(disarm, 3000);
+};
+
+// invite panel
+$("qrToggle").onclick = () => { qrShown = !qrShown; $("qrPanel").hidden = !qrShown; $("qrToggle").textContent = qrShown ? T.hideQr : T.showQr; };
+$("copyLink").onclick = async () => {
+  const inp = $("inviteLink");
+  try { await navigator.clipboard.writeText(inp.value); } catch { inp.select(); try { document.execCommand("copy"); } catch {} }
+  $("copyLabel").textContent = T.copied;
+  setTimeout(() => $("copyLabel").textContent = T.copyLink, 1500);
+};
+
+async function poll() {
+  if (pending || !code) return;
+  try {
+    const r = await api("GET", `/api/rooms/${code}`);
+    if (r.status === 404) { show("missing"); return; }
+    if (r.ok && !pending && JSON.stringify(r.data.room) !== JSON.stringify(room)) { room = r.data.room; render(); }
+  } catch {}
+}
+
+async function enterRoom(c) {
+  code = c; token = (myRooms()[c] || {}).token || null;
+  const r = await api("POST", `/api/rooms/${c}/join`, {});
+  if (r.status === 404) { show("missing"); return; }
+  if (!r.ok) { show("missing"); return; }
+  if (r.data.token) token = r.data.token;
+  room = r.data.room;
+  remember(c, { token, host: room.host });
+  document.title = `${c} · Lubien Bingos`;
+  const link = `${location.origin}/rooms/${c}`;
+  $("inviteLink").value = link; $("bigCode").textContent = c;
+  $("qrImg").src = `/api/rooms/${c}/qr`; $("qrDownload").href = `/api/rooms/${c}/qr`;
+  qrShown = room.host; $("qrPanel").hidden = !qrShown;
+  show("room");
+  applyLang();
+  setInterval(poll, 2000);
+}
+
+// ---------- boot ----------
+$("year").textContent = new Date().getFullYear();
+const m = location.pathname.match(/^\/rooms\/([A-Za-z0-9]+)\/?$/);
+applyLang();
+if (m) {
+  const c = m[1].toUpperCase();
+  if (c !== m[1]) history.replaceState(null, "", `/rooms/${c}${location.search}`);
+  enterRoom(c);
+} else {
+  show("home"); renderRecent();
+  if (params.get("join")) $("joinCode").value = params.get("join");
+}
+</script>
+</body>
+</html>

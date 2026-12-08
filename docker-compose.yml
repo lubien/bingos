@@ -1,0 +1,26 @@
+# Self-hosted Lubien Bingos (Elixir app + its own Postgres).
+# BINGO_PORT / BINGO_DATA let a second copy run alongside without clashing.
+services:
+  bingo:
+    build: .
+    ports:
+      - "127.0.0.1:${BINGO_PORT:-7575}:8080"
+    environment:
+      DATABASE_URL: postgres://bingos:bingos@db/bingos
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bingos
+      POSTGRES_PASSWORD: bingos
+      POSTGRES_DB: bingos
+    volumes:
+      - ${BINGO_DATA:-${HOME}/lubien-lab-data/bingo}/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "bingos"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
