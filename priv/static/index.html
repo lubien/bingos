@@ -490,13 +490,15 @@
           </div>
         </div>
         <div id="callControls">
-          <form class="quick" id="quick">
-            <input class="field" id="qnum" type="number" inputmode="numeric" min="1" max="75" autocomplete="off" data-i18n-ph="numberPh">
+          <form class="quick" id="quick" novalidate>
+            <input class="field" id="qnum" type="text" inputmode="text" enterkeyhint="send"
+              autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quickError" data-i18n-ph="numberPh">
             <button class="btn lg" type="submit">
               <svg class="i" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/></svg>
               <span data-i18n="mark"></span>
             </button>
           </form>
+          <div class="err" id="quickError" role="alert" hidden></div>
           <div class="row-actions">
             <button class="btn ghost" id="undo" type="button">
               <svg class="i" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.793 2.232a.75.75 0 0 1-.025 1.06L3.622 7.25h10.003a5.375 5.375 0 0 1 0 10.75H10.75a.75.75 0 0 1 0-1.5h2.875a3.875 3.875 0 0 0 0-7.75H3.622l4.146 3.957a.75.75 0 0 1-1.036 1.085l-5.5-5.25a.75.75 0 0 1 0-1.085l5.5-5.25a.75.75 0 0 1 1.06.025Z" clip-rule="evenodd"/></svg>
@@ -599,6 +601,7 @@ const I18N = {
     openCalling: "Todos podem cantar números", openCallingHint: "Útil quando todo mundo ouve as pedras num bingo de verdade.",
     hostOnlyRules: "Só o anfitrião muda o que vale.", youWon: "Você ganhou!", somethingWrong: "Algo deu errado. Tente de novo.",
     kiosk: "Modo Kiosk", exitKiosk: "Sair do modo Kiosk", calledBalls: "Pedras cantadas", noBalls: "Aguardando a primeira pedra",
+    invalidBall: "Digite um número inteiro de 1 a 75.", duplicateBall: "Esta pedra já foi cantada.",
     called: "cantadas", lastCalled: "Última pedra", previous: "Anteriores", numberPh: "Número cantado…", mark: "Marcar",
     undo: "Desfazer", newRound: "Nova rodada", tapAgain: "Toque de novo p/ limpar", winsOn: "O que vale",
     rules: { row: "Linha", col: "Coluna", diag: "Diagonal", full: "Cartela cheia" },
@@ -633,6 +636,7 @@ const I18N = {
     openCalling: "Everyone can call numbers", openCallingHint: "Handy when everybody hears the balls at a real-life bingo.",
     hostOnlyRules: "Only the host changes what wins.", youWon: "You won!", somethingWrong: "Something went wrong. Try again.",
     kiosk: "Kiosk mode", exitKiosk: "Exit kiosk mode", calledBalls: "Called balls", noBalls: "Waiting for the first ball",
+    invalidBall: "Enter a whole number from 1 to 75.", duplicateBall: "This ball has already been called.",
     called: "called", lastCalled: "Last ball", previous: "Previous", numberPh: "Called number…", mark: "Mark",
     undo: "Undo", newRound: "New round", tapAgain: "Tap again to clear", winsOn: "Wins on",
     rules: { row: "Row", col: "Column", diag: "Diagonal", full: "Full card" },
@@ -1291,17 +1295,42 @@ function call(op, n) {
   act("call", { op, n }, () => {
     const c = room.called;
     if (op === "toggle") room.called = c.includes(n) ? c.filter(x => x !== n) : [...c, n];
-    else if (op === "add" && !c.includes(n)) room.called = [...c, n];
     else if (op === "undo") room.called = c.slice(0, -1);
     else if (op === "reset") room.called = [];
   });
 }
 
-$("quick").onsubmit = e => {
+// Keep the regular keyboard with a submit key on iOS. Only the form submits.
+const quickInput = $("qnum"), quickError = $("quickError");
+const sending = new Set();
+let quickEdit = 0;
+function quickMessage(message) {
+  quickError.textContent = message;
+  quickError.hidden = !message;
+}
+quickInput.oninput = () => { quickEdit++; quickMessage(""); };
+$("quick").querySelector("button").onpointerdown = e => {
   e.preventDefault();
-  const inp = $("qnum"), n = Number(inp.value);
-  if (n >= 1 && n <= 75 && !room.called.includes(n)) call("add", n);
-  inp.value = ""; inp.focus();
+  quickInput.focus({preventScroll:true});
+};
+$("quick").onsubmit = async e => {
+  e.preventDefault();
+  quickInput.focus({preventScroll:true});
+  const raw = quickInput.value.trim(), n = Number(raw);
+  if (!/^\d{1,2}$/.test(raw) || n < 1 || n > 75) return quickMessage(T.invalidBall);
+  if (sending.has(n)) return;
+  if (room.called.includes(n)) return quickMessage(T.duplicateBall);
+
+  const edit = quickEdit;
+  sending.add(n);
+  quickMessage("");
+  // Typing during the request replaces the submitted number.
+  quickInput.select();
+  const ok = await act("call", {op:"add", n});
+  sending.delete(n);
+  if (edit !== quickEdit) return;
+  if (ok) quickInput.value = "";
+  else quickMessage(T.somethingWrong);
 };
 $("undo").onclick = () => call("undo");
 $("addCard").onclick = () => {
