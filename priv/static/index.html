@@ -288,6 +288,60 @@
   .winners { display:flex; flex-wrap:wrap; gap:28px; justify-content:center; max-width:100%; }
   .winner { max-width:min(300px,80vw); overflow-wrap:anywhere; }
   .overlay .owner { margin:-14px 0 14px; color:var(--indigo-200); font-size:17px; }
+
+  /* Kiosk */
+  html:has(#kiosk[open]) { overflow:hidden; }
+  .o-ball .phead { flex-wrap:wrap; justify-content:flex-start; }
+  #countBadge { margin-left:0; }
+  #enterKiosk { margin-left:auto; padding:6px 9px; font-size:13px; }
+  @media (max-width:370px) {
+    #enterKiosk { width:100%; }
+  }
+  #kiosk { margin:0; padding:0; border:0; width:100%; height:100dvh; max-width:none; max-height:none;
+           color:var(--gray-900); background:var(--gray-50); font-variant-numeric:tabular-nums; line-height:1; }
+  #kiosk[open] { display:grid; grid-template-columns:38% 1fr; grid-template-rows:100%; }
+  .k-current { background:var(--indigo-700); color:white; display:flex; flex-direction:column; align-items:center;
+               justify-content:center; gap:4vmin; padding-left:env(safe-area-inset-left); }
+  .k-label { font-size:max(12px,2.4vmin); font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  #kBall { --size:min(30vw,48dvh); width:var(--size); aspect-ratio:1; display:grid; place-content:center;
+           text-align:center; border-radius:50%; background:radial-gradient(circle at 36% 28%,white 44%,var(--indigo-100));
+           color:var(--indigo-800); box-shadow:0 0 0 1vmin #ffffff26,0 2vmin 4vmin #312e8180;
+           font-size:calc(var(--size) * .48); font-weight:800; }
+  #kBall small { font-size:.4em; color:var(--indigo-600); }
+  #kRecent { display:flex; gap:1vmin; }
+  #kRecent span { background:var(--indigo-800); border:1px solid #ffffff40; border-radius:1.4vmin;
+                  padding:.4em .25em; font-size:min(2.65vw,5vmin); font-weight:700; }
+  #kRecent small { display:block; margin-bottom:.2em; text-align:center; color:var(--indigo-200); font-size:.55em; }
+  .k-history { display:flex; flex-direction:column; gap:2vmin; padding:3vmin 4vmin;
+               padding-right:max(4vmin,env(safe-area-inset-right)); padding-bottom:max(3vmin,env(safe-area-inset-bottom)); }
+  .k-top { display:flex; align-items:center; gap:1em; }
+  #kCount { font-size:max(14px,2.6vmin); font-weight:600; color:var(--indigo-700); }
+  #exitKiosk { margin-left:auto; display:grid; place-items:center; width:44px; height:44px; border:0;
+               background:transparent; border-radius:50%; color:var(--gray-600); }
+  #exitKiosk:hover { background:var(--gray-200); }
+  #exitKiosk svg { width:24px; }
+  #kBoard { flex:1; container-type:size; display:grid; grid-template-columns:repeat(5,1fr); gap:1.2vmin; }
+  /* Reserve 10% of the board for letters. Size rows to the longest column. */
+  #kBoard div { display:flex; flex-direction:column; text-align:center; gap:.75cqh; font-weight:750;
+                font-size:min(9cqw,calc(68cqh / var(--rows))); }
+  #kBoard b { color:var(--indigo-700); font-size:min(8cqw,7cqh); height:10cqh; display:grid; place-items:center; }
+  #kBoard span { background:var(--indigo-100); color:var(--indigo-800); border-radius:1vmin;
+                 height:min(20cqw,calc(89cqh / var(--rows) - .75cqh)); display:grid; place-items:center; }
+  #kBoard [aria-current] { color:white; background:var(--indigo-600); }
+  #kEmpty { margin:auto; color:var(--gray-600); font-size:max(16px,3vmin); }
+  @media (orientation:portrait) {
+    #kiosk[open] { grid-template-columns:100%; grid-template-rows:38% 1fr; }
+    .k-current { padding-top:env(safe-area-inset-top); gap:1.6dvh; }
+    #kBall { --size:min(45vw,19dvh); }
+    .k-label { font-size:max(12px,3.2vmin); }
+    #kRecent span { display:flex; align-items:baseline; gap:.12em; font-size:min(6vw,3dvh); padding:.28em .48em; }
+    #kRecent small { margin:0; font-size:.7em; }
+    .k-history { padding-top:1vmin; gap:0; }
+    #exitKiosk { position:absolute; top:max(1vmin,env(safe-area-inset-top)); right:1vmin; color:white; }
+    #exitKiosk:hover { background:var(--indigo-800); }
+    #exitKiosk:focus-visible { outline-color:white; }
+    .k-top { justify-content:center; padding:2vmin 0; }
+  }
 </style>
 </head>
 <body>
@@ -370,10 +424,35 @@
 </div>
 
 <!-- ── Room ──────────────────────────────────────────────── -->
+<dialog id="kiosk" aria-labelledby="enterKiosk">
+  <div class="k-current">
+    <div class="k-label" data-i18n="lastCalled"></div>
+    <div id="kBall" role="status" aria-atomic="true"></div>
+    <div class="k-label" id="kPrevious" data-i18n="previous"></div>
+    <div id="kRecent"></div>
+  </div>
+  <div class="k-history">
+    <div class="k-top">
+      <span class="k-label" data-i18n="calledBalls"></span>
+      <span id="kCount"></span>
+      <button type="button" id="exitKiosk" aria-keyshortcuts="Escape">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <div id="kBoard"></div>
+    <div id="kEmpty" data-i18n="noBalls"></div>
+  </div>
+</dialog>
+
 <main id="roomView" hidden>
   <aside class="side">
     <section class="panel o-ball">
-      <div class="phead"><h3 data-i18n="lastCalled"></h3><span class="badge" id="countBadge">0 / 75</span></div>
+      <div class="phead"><h3 data-i18n="lastCalled"></h3><span class="badge" id="countBadge">0 / 75</span>
+        <button type="button" class="btn ghost" id="enterKiosk" aria-haspopup="dialog">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg>
+          <span data-i18n="kiosk"></span>
+        </button>
+      </div>
       <div class="pbody">
         <div class="now">
           <div id="ball" class="ball empty">–</div>
@@ -491,6 +570,7 @@ const I18N = {
     noCardsYet: "sem cartelas", editName: "Editar nome", nameField: "Seu nome (opcional)", waitingHost: "Aguardando o anfitrião cantar os números…",
     openCalling: "Todos podem cantar números", openCallingHint: "Útil quando todo mundo ouve as pedras num bingo de verdade.",
     hostOnlyRules: "Só o anfitrião muda o que vale.", youWon: "Você ganhou!", somethingWrong: "Algo deu errado. Tente de novo.",
+    kiosk: "Modo Kiosk", exitKiosk: "Sair do modo Kiosk", calledBalls: "Pedras cantadas", noBalls: "Aguardando a primeira pedra",
     called: "cantadas", lastCalled: "Última pedra", previous: "Anteriores", numberPh: "Número cantado…", mark: "Marcar",
     undo: "Desfazer", newRound: "Nova rodada", tapAgain: "Toque de novo p/ limpar", winsOn: "O que vale",
     rules: { row: "Linha", col: "Coluna", diag: "Diagonal", full: "Cartela cheia" },
@@ -518,6 +598,7 @@ const I18N = {
     noCardsYet: "no cards", editName: "Edit name", nameField: "Your name (optional)", waitingHost: "Waiting for the host to call numbers…",
     openCalling: "Everyone can call numbers", openCallingHint: "Handy when everybody hears the balls at a real-life bingo.",
     hostOnlyRules: "Only the host changes what wins.", youWon: "You won!", somethingWrong: "Something went wrong. Try again.",
+    kiosk: "Kiosk mode", exitKiosk: "Exit kiosk mode", calledBalls: "Called balls", noBalls: "Waiting for the first ball",
     called: "called", lastCalled: "Last ball", previous: "Previous", numberPh: "Called number…", mark: "Mark",
     undo: "Undo", newRound: "New round", tapAgain: "Tap again to clear", winsOn: "Wins on",
     rules: { row: "Row", col: "Column", diag: "Diagonal", full: "Full card" },
@@ -584,6 +665,7 @@ async function api(method, path, body) {
 // ---------- views ----------
 let view = null;
 function show(v) {
+  if (v !== "room") kiosk.close();
   view = v;
   $("homeView").hidden = v !== "home"; $("missingView").hidden = v !== "missing"; $("roomView").hidden = v !== "room";
   $("pill").hidden = v !== "room";
@@ -702,9 +784,40 @@ const doneLabel = done => {
 };
 
 // ---------- render ----------
+// A modal keeps the room inert without changing the player's session or poll loop.
+const kiosk = $("kiosk");
+$("enterKiosk").onclick = () => {
+  $("exitKiosk").title = T.exitKiosk;
+  $("exitKiosk").setAttribute("aria-label", T.exitKiosk);
+  renderKiosk(room.called);
+  kiosk.showModal();
+};
+$("exitKiosk").onclick = () => kiosk.close();
+kiosk.onclose = () => { if (view === "room") render(); };
+
+function renderKiosk(called) {
+  const last = called.at(-1);
+  const ball = n => `<small>${letter(n)}</small>${n}`;
+  const current = last ? ball(last) : "–";
+  if ($("kBall").innerHTML !== current) $("kBall").innerHTML = current;
+  $("kPrevious").hidden = $("kRecent").hidden = called.length < 2;
+  $("kRecent").innerHTML = called.slice(-6, -1).reverse().map(n => `<span>${ball(n)}</span>`).join("");
+  $("kCount").textContent = `${called.length} / 75`;
+  $("kEmpty").hidden = called.length > 0;
+  $("kBoard").hidden = !called.length;
+  const columns = [...L].map(l => called.filter(n => letter(n) === l).sort((a, b) => a - b));
+  $("kBoard").style.setProperty("--rows", Math.max(1, ...columns.map(col => col.length)));
+  $("kBoard").innerHTML = columns.map((col, i) => `<div><b>${L[i]}</b>${col.map(n =>
+    `<span${n === last ? ' aria-current="true"' : ""}>${n}</span>`).join("")}</div>`).join("");
+}
+
 function render() {
   if (!room) return;
   const { called } = room;
+  if (kiosk.open) {
+    wins = room.wins;
+    return renderKiosk(called);
+  }
   const set = new Set(called), last = called[called.length - 1];
   const mine = new Set(myCards().flatMap(c => c.nums));
 
