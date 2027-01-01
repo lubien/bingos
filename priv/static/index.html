@@ -299,48 +299,54 @@
   }
   #kiosk { margin:0; padding:0; border:0; width:100%; height:100dvh; max-width:none; max-height:none;
            color:var(--gray-900); background:var(--gray-50); font-variant-numeric:tabular-nums; line-height:1; }
-  #kiosk[open] { display:grid; grid-template-columns:38% 1fr; grid-template-rows:100%; }
-  .k-current { background:var(--indigo-700); color:white; display:flex; flex-direction:column; align-items:center;
-               justify-content:center; gap:4vmin; padding-left:env(safe-area-inset-left); }
+  #kiosk[open] { display:grid; grid-template-rows:38% 1fr; grid-template-columns:100%; }
+  .k-current { background:var(--indigo-700); color:white; display:flex; align-items:center;
+               justify-content:center; gap:8vw; padding:env(safe-area-inset-top) 5vw 0; }
+  .k-current > div { display:grid; justify-items:center; gap:1.8vmin; }
   .k-label { font-size:max(12px,2.4vmin); font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
-  #kBall { --size:min(30vw,48dvh); width:var(--size); aspect-ratio:1; display:grid; place-content:center;
+  #kBall { --size:min(23vw,28dvh); width:var(--size); aspect-ratio:1; display:grid; place-content:center;
            text-align:center; border-radius:50%; background:radial-gradient(circle at 36% 28%,white 44%,var(--indigo-100));
            color:var(--indigo-800); box-shadow:0 0 0 1vmin #ffffff26,0 2vmin 4vmin #312e8180;
            font-size:calc(var(--size) * .48); font-weight:800; }
   #kBall small { font-size:.4em; color:var(--indigo-600); }
   #kRecent { display:flex; gap:1vmin; }
   #kRecent span { background:var(--indigo-800); border:1px solid #ffffff40; border-radius:1.4vmin;
-                  padding:.4em .25em; font-size:min(2.65vw,5vmin); font-weight:700; }
+                  padding:.35em .3em; font-size:min(5vw,8vmin); font-weight:700; }
   #kRecent small { display:block; margin-bottom:.2em; text-align:center; color:var(--indigo-200); font-size:.55em; }
-  .k-history { display:flex; flex-direction:column; gap:2vmin; padding:3vmin 4vmin;
-               padding-right:max(4vmin,env(safe-area-inset-right)); padding-bottom:max(3vmin,env(safe-area-inset-bottom)); }
+  .k-history { display:flex; flex-direction:column; gap:1.4vmin; padding:1.4vmin 2vmin 2vmin;
+               padding-left:max(2vmin,env(safe-area-inset-left)); padding-right:max(2vmin,env(safe-area-inset-right));
+               padding-bottom:max(2vmin,env(safe-area-inset-bottom)); }
   .k-top { display:flex; align-items:center; gap:1em; }
   #kCount { font-size:max(14px,2.6vmin); font-weight:600; color:var(--indigo-700); }
   #exitKiosk { margin-left:auto; display:grid; place-items:center; width:44px; height:44px; border:0;
                background:transparent; border-radius:50%; color:var(--gray-600); }
   #exitKiosk:hover { background:var(--gray-200); }
   #exitKiosk svg { width:24px; }
-  #kBoard { flex:1; container-type:size; display:grid; grid-template-columns:repeat(5,1fr); gap:1.2vmin; }
-  /* Reserve 10% of the board for letters. Size rows to the longest column. */
-  #kBoard div { display:flex; flex-direction:column; text-align:center; gap:.75cqh; font-weight:750;
-                font-size:min(9cqw,calc(68cqh / var(--rows))); }
-  #kBoard b { color:var(--indigo-700); font-size:min(8cqw,7cqh); height:10cqh; display:grid; place-items:center; }
-  #kBoard span { background:var(--indigo-100); color:var(--indigo-800); border-radius:1vmin;
-                 height:min(20cqw,calc(89cqh / var(--rows) - .75cqh)); display:grid; place-items:center; }
-  #kBoard [aria-current] { color:white; background:var(--indigo-600); }
-  #kEmpty { margin:auto; color:var(--gray-600); font-size:max(16px,3vmin); }
+  /* Five fixed rows, transposed to columns on portrait screens. */
+  #kBoard { flex:1; container-type:size; display:grid; grid-template-columns:.75fr repeat(15,1fr);
+            grid-template-rows:repeat(5,1fr); gap:.65vmin; }
+  #kBoard > * { display:grid; place-items:center; border-radius:.8vmin; font-weight:700; font-size:min(3.6cqw,13cqh); }
+  #kBoard b { color:var(--indigo-700); font-weight:800; }
+  #kBoard span { background:var(--gray-200); color:var(--gray-700); }
+  #kBoard .on { background:var(--indigo-700); color:white; }
+  #kBoard [aria-current] { background:var(--amber-400); color:var(--gray-900);
+                           box-shadow:inset 0 0 0 .35vmin var(--gray-900); }
+  #kEmpty { font-size:min(3.5vw,4vmin); font-weight:600; }
   @media (orientation:portrait) {
-    #kiosk[open] { grid-template-columns:100%; grid-template-rows:38% 1fr; }
-    .k-current { padding-top:env(safe-area-inset-top); gap:1.6dvh; }
+    .k-current { flex-direction:column; gap:1.5dvh; }
+    .k-current > div { gap:1dvh; }
     #kBall { --size:min(45vw,19dvh); }
     .k-label { font-size:max(12px,3.2vmin); }
     #kRecent span { display:flex; align-items:baseline; gap:.12em; font-size:min(6vw,3dvh); padding:.28em .48em; }
     #kRecent small { margin:0; font-size:.7em; }
-    .k-history { padding-top:1vmin; gap:0; }
-    #exitKiosk { position:absolute; top:max(1vmin,env(safe-area-inset-top)); right:1vmin; color:white; }
+    #kBoard { grid-auto-flow:column; grid-template-columns:repeat(5,1fr); grid-template-rows:repeat(16,1fr); }
+    #kBoard > * { font-size:min(9cqw,4.6cqh); }
+    .k-top { justify-content:center; padding:1vmin 0; }
+  }
+  @media (orientation:portrait), (max-height:540px) {
+    #exitKiosk { position:absolute; top:max(1vmin,env(safe-area-inset-top)); right:max(1vmin,env(safe-area-inset-right)); color:white; }
     #exitKiosk:hover { background:var(--indigo-800); }
     #exitKiosk:focus-visible { outline-color:white; }
-    .k-top { justify-content:center; padding:2vmin 0; }
   }
 </style>
 </head>
@@ -426,10 +432,15 @@
 <!-- ── Room ──────────────────────────────────────────────── -->
 <dialog id="kiosk" aria-labelledby="enterKiosk">
   <div class="k-current">
-    <div class="k-label" data-i18n="lastCalled"></div>
-    <div id="kBall" role="status" aria-atomic="true"></div>
-    <div class="k-label" id="kPrevious" data-i18n="previous"></div>
-    <div id="kRecent"></div>
+    <div>
+      <div class="k-label" data-i18n="lastCalled"></div>
+      <div id="kBall" role="status" aria-atomic="true"></div>
+    </div>
+    <div id="kPrevious">
+      <div class="k-label" data-i18n="previous"></div>
+      <div id="kRecent"></div>
+    </div>
+    <div id="kEmpty" data-i18n="noBalls"></div>
   </div>
   <div class="k-history">
     <div class="k-top">
@@ -440,7 +451,6 @@
       </button>
     </div>
     <div id="kBoard"></div>
-    <div id="kEmpty" data-i18n="noBalls"></div>
   </div>
 </dialog>
 
@@ -741,14 +751,19 @@ const avatarColor = id => AVATAR_COLORS[[...id].reduce((a, c) => a + c.charCodeA
 
 // ---------- painel 1–75 ----------
 const board = $("board");
-const cells = {};
+const cells = {}, kioskCells = {};
 for (let r = 0; r < 5; r++) {
   const h = document.createElement("div");
   h.className = "letter"; h.textContent = L[r]; board.append(h);
+  const label = document.createElement("b"); label.textContent = L[r]; $("kBoard").append(label);
   for (let c = 1; c <= 15; c++) {
     const n = r * 15 + c, b = document.createElement("button");
     b.className = "cell"; b.textContent = n; b.onclick = () => room && room.canCall && call("toggle", n);
-    cells[n] = b; board.append(b);
+    cells[n] = b;
+    const number = document.createElement("span");
+    number.textContent = n;
+    $("kBoard").append(number);
+    kioskCells[n] = number; board.append(b);
   }
 }
 $("boardToggle").onclick = () => { const w = $("boardWrap"); w.hidden = !w.hidden; $("boardToggle").setAttribute("aria-expanded", String(!w.hidden)); };
@@ -800,15 +815,17 @@ function renderKiosk(called) {
   const ball = n => `<small>${letter(n)}</small>${n}`;
   const current = last ? ball(last) : "–";
   if ($("kBall").innerHTML !== current) $("kBall").innerHTML = current;
-  $("kPrevious").hidden = $("kRecent").hidden = called.length < 2;
+  $("kPrevious").hidden = called.length < 2;
   $("kRecent").innerHTML = called.slice(-6, -1).reverse().map(n => `<span>${ball(n)}</span>`).join("");
   $("kCount").textContent = `${called.length} / 75`;
   $("kEmpty").hidden = called.length > 0;
-  $("kBoard").hidden = !called.length;
-  const columns = [...L].map(l => called.filter(n => letter(n) === l).sort((a, b) => a - b));
-  $("kBoard").style.setProperty("--rows", Math.max(1, ...columns.map(col => col.length)));
-  $("kBoard").innerHTML = columns.map((col, i) => `<div><b>${L[i]}</b>${col.map(n =>
-    `<span${n === last ? ' aria-current="true"' : ""}>${n}</span>`).join("")}</div>`).join("");
+  const set = new Set(called);
+  for (let n = 1; n <= 75; n++) {
+    const cell = kioskCells[n];
+    cell.classList.toggle("on", set.has(n));
+    if (n === last) cell.setAttribute("aria-current", "true");
+    else cell.removeAttribute("aria-current");
+  }
 }
 
 function render() {
