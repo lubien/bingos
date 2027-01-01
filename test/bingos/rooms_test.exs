@@ -224,6 +224,93 @@ defmodule Bingos.RoomsTest do
     assert map_size(room["wins"]) == 13
   end
 
+  test "manual blocks survive reconnects and resets and exclude every pattern from ties", %{
+    code: code,
+    host: host,
+    guest: guest
+  } do
+    {:ok, %{"room" => guest_room}} = Rooms.act(code, guest, "card", @full_card)
+    target = %{"id" => guest_room["me"]}
+    {:ok, _} = Rooms.act(code, host, "card", @full_card)
+    {:ok, _} = Rooms.act(code, host, "block-manual", target)
+    assert {:error, 409, _} = Rooms.act(code, host, "block", target)
+
+    for free <- [true, false] do
+      {:ok, _} = Rooms.act(code, host, "call", %{"op" => "reset"})
+
+      {:ok, _} =
+        Rooms.act(code, host, "settings", %{
+          "free" => free,
+          "rules" => %{"diag" => true, "full" => true}
+        })
+
+      for n <- @full_card["nums"], do: draw(code, host, n)
+      {:ok, %{"room" => room}} = Rooms.join(code, guest)
+      player = List.last(room["players"])
+      assert player["blocked"] and player["manualBlock"]
+      assert map_size(room["wins"]) == 13
+
+      assert Enum.all?(
+               Map.keys(room["wins"]),
+               &String.starts_with?(&1, hd(room["players"])["id"] <> ":")
+             )
+    end
+
+    {:ok, %{"room" => room}} = Rooms.act(code, host, "unblock", target)
+    assert map_size(room["wins"]) == 26
+    refute List.last(room["players"])["blocked"]
+    {:ok, %{"room" => room}} = Rooms.act(code, host, "block", target)
+    assert map_size(room["wins"]) == 13
+    refute List.last(room["players"])["manualBlock"]
+    {:ok, %{"room" => room}} = Rooms.act(code, host, "unblock", target)
+    assert map_size(room["wins"]) == 26
+  end
+
+  test "moderation is scoped to the host and a guest of this room", %{
+    code: code,
+    host: host,
+    guest: guest
+  } do
+    {:ok, %{"room" => other}} = Rooms.create()
+    {:ok, %{"room" => room}} = Rooms.act(code, host, "settings", %{"open" => true})
+
+    for action <- ~w(block block-manual unblock remove-player) do
+      target = %{"id" => List.last(room["players"])["id"], "name" => ""}
+      assert {:error, 403, _} = Rooms.act(code, guest, action, target)
+      assert {:error, 403, _} = Rooms.act(other["code"], host, action, target)
+
+      for id <- [nil, %{}, room["me"], other["me"]] do
+        assert {:error, 400, _} = Rooms.act(code, host, action, %{target | "id" => id})
+      end
+    end
+  end
+
+  test "removal revokes membership, preserves other wins and allows fresh entry", %{
+    code: code,
+    host: host,
+    guest: guest
+  } do
+    {:ok, _} = Rooms.act(code, host, "card", @old_card)
+    {:ok, _} = Rooms.act(code, guest, "card", @old_card)
+    for n <- Enum.take(@old_card["nums"], 5), do: draw(code, host, n)
+    {:ok, %{"room" => before}} = Rooms.act(code, guest, "me", %{"name" => "Ana"})
+    target = %{"id" => before["me"], "name" => "Ana"}
+    assert {:error, 409, _} = Rooms.act(code, host, "remove-player", %{target | "name" => "Bia"})
+    {:ok, %{"room" => after_room}} = Rooms.act(code, host, "remove-player", target)
+    assert after_room["called"] == before["called"]
+    assert after_room["players"] == [hd(before["players"])]
+
+    assert after_room["wins"] ==
+             Map.reject(before["wins"], fn {k, _} -> String.starts_with?(k, target["id"]) end)
+
+    assert {:ok, %{"room" => %{"me" => nil}}} = Rooms.get(code, guest)
+    assert {:error, 403, _} = Rooms.join(code, guest)
+    assert {:error, 403, _} = Rooms.act(code, guest, "card", @old_card)
+    assert {:ok, %{"room" => fresh}} = Rooms.join(code, nil)
+    assert fresh["me"] != before["me"]
+    assert List.last(fresh["players"])["cards"] == []
+  end
+
   defp draw(code, host, n) do
     {:ok, %{"room" => room}} = Rooms.act(code, host, "call", %{"op" => "add", "n" => n})
     room

@@ -57,6 +57,9 @@ defmodule Bingos.Rooms do
         player_id ->
           {data, player_id, %{}}
 
+        token not in [nil, ""] ->
+          fail(403, "player no longer in room")
+
         map_size(data["players"]) >= @max_players ->
           fail(403, "room is full")
 
@@ -108,10 +111,28 @@ defmodule Bingos.Rooms do
     end)
   end
 
-  defp apply_action(data, me, "block", %{"id" => id}) do
-    unless me == data["host"], do: fail(403, "only the host can block players")
-    if id == me or not Map.has_key?(data["players"], id), do: fail(400, "invalid player")
-    put_in(data, ["players", id, "blocked"], true)
+  defp apply_action(data, me, action, body)
+       when action in ~w(block block-manual unblock remove-player) do
+    unless me == data["host"], do: fail(403, "only the host can manage players")
+    id = body["id"]
+    player = data["players"][id]
+    if id == me or is_nil(player), do: fail(400, "invalid player")
+
+    case action do
+      "block" ->
+        if player["blocked"] == "manual", do: fail(409, "unblock player first")
+        put_in(data, ["players", id, "blocked"], true)
+
+      "block-manual" ->
+        put_in(data, ["players", id, "blocked"], "manual")
+
+      "unblock" ->
+        update_in(data, ["players", id], &Map.delete(&1, "blocked"))
+
+      "remove-player" ->
+        if body["name"] != player["name"], do: fail(409, "player name changed")
+        update_in(data, ["players"], &Map.delete(&1, id))
+    end
   end
 
   defp apply_action(data, me, "call", body) do
@@ -148,7 +169,9 @@ defmodule Bingos.Rooms do
         |> Map.put("called", [])
         |> Map.update("callId", 1, &(&1 + 1))
         |> Map.update!("players", fn players ->
-          Map.new(players, fn {id, p} -> {id, Map.delete(p, "blocked")} end)
+          Map.new(players, fn {id, p} ->
+            {id, if(p["blocked"] == true, do: Map.delete(p, "blocked"), else: p)}
+          end)
         end)
 
       called == data["called"] ->
@@ -263,7 +286,8 @@ defmodule Bingos.Rooms do
           "name" => p["name"],
           "n" => p["n"],
           "cards" => p["cards"],
-          "blocked" => Map.get(p, "blocked", false),
+          "blocked" => !!p["blocked"],
+          "manualBlock" => p["blocked"] == "manual",
           "online" => Presence.online?(code, id),
           "host" => id == data["host"]
         }

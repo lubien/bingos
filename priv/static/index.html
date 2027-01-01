@@ -281,8 +281,25 @@
   #welcome::backdrop { background:rgb(30 27 75 / .6); }
   #welcome h2 { margin:0 0 16px; }
   #welcome .grid2 { margin-top:20px; }
-  .block-player { padding:4px 0; border:0; background:none; color:var(--amber-700); font-size:12px; font-weight:600; text-align:left; }
-  .block-player:hover { text-decoration:underline; }
+  .player-actions { min-height:40px; flex:none; }
+  .player-actions::after { content:""; width:6px; height:6px; margin:-3px 2px 0 4px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
+  #actions { border:1px solid var(--gray-200); border-radius:16px; width:min(380px,92vw); padding:18px;
+    color:var(--gray-900); box-shadow:0 12px 38px rgb(30 27 75 / .22); overflow-wrap:anywhere; }
+  #actions::backdrop { background:rgb(30 27 75 / .5); }
+  #actions.anchored { position:fixed; inset:auto; margin:0; width:320px; padding:10px; border-radius:12px; }
+  #actions.anchored::backdrop { background:transparent; }
+  #actions h2 { margin:0; padding:6px 10px 14px; font-size:18px; }
+  #actions.anchored h2 { font-size:14px; padding-bottom:10px; }
+  #actions p { margin:0 10px 20px; font-size:14px; line-height:1.5; color:var(--gray-600); }
+  #actions .choice { display:block; width:100%; min-height:48px; padding:10px; border:0; border-radius:8px; text-align:left;
+    background:white; color:var(--gray-900); font-weight:500; font-size:14px; }
+  #actions .choice:hover, #actions .choice:focus-visible { background:var(--indigo-50); color:var(--indigo-700); }
+  #actions .choice.remove { color:var(--red-600); }
+  #actions .choice.remove:hover { background:var(--red-50); }
+  #actions .choices { border-top:1px solid var(--gray-100); padding-top:4px; }
+  #actions .btn { min-height:44px; }
+  #actions .dismiss { width:100%; margin-top:8px; }
+  #actions.anchored .dismiss { display:none; }
   #blocked { position:sticky; top:0; z-index:40; background:var(--amber-50); color:#92400e; padding:14px 20px; text-align:center; font-weight:600; }
   body.blocked::after { content:""; position:fixed; inset:0; pointer-events:none; border:4px solid var(--amber-400); z-index:60; }
   .winners { display:flex; flex-wrap:wrap; gap:28px; justify-content:center; max-width:100%; }
@@ -363,7 +380,8 @@
     </div>
   </form>
 </dialog>
-<div id="blocked" role="alert" data-i18n="blockNotice" hidden></div>
+<dialog id="actions" aria-labelledby="actionTitle"></dialog>
+<div id="blocked" role="alert" hidden></div>
 <header>
   <div class="bar">
     <a class="brand" href="/">
@@ -594,7 +612,13 @@ const I18N = {
     freeCenter: "Centro livre", freeCenterHint: "A casa do meio já vem marcada. Desligue para cartelas com 25 números.",
     missingCenter: "falta o número do centro — edite a cartela", save: "Salvar", cancel: "Cancelar", del: "Excluir", confirmDel: "Confirmar exclusão",
     welcome: "Como quer ser chamado?", skip: "Ignorar", tie: "Empate!",
-    blockPlayer: "Bloquear jogador até próxima rodada", blocked: "Bloqueado nesta rodada",
+    actions: "Ações", actionsFor: name => `Ações para ${name}`, unblock: "Desbloquear jogador",
+    manual: "Bloquear até desbloqueio manual", manualStatus: "Bloqueado até liberação do admin",
+    manualNotice: "Você não pode fazer bingo nesta sala até o administrador desbloquear você. O bloqueio continua nas próximas rodadas.",
+    remove: "Remover jogador", confirmRemove: name => `Remover ${name} da sala?`,
+    removeInfo: "As cartelas deste jogador sairão da sala. Ele poderá entrar novamente como novo jogador.",
+    removed: "Você foi removido da sala. Se quiser, pode entrar novamente.",
+    blockPlayer: "Bloquear até a próxima rodada", blocked: "Bloqueado nesta rodada",
     blockNotice: "O administrador bloqueou seu bingo nesta rodada. Você poderá fazer bingo novamente na próxima partida.",
     bingoFor: "Temos um vencedor", keepPlaying: "Continuar jogando", close: "Fechar", madeBy: "Feito por",
   },
@@ -622,7 +646,13 @@ const I18N = {
     freeCenter: "Free center", freeCenterHint: "The middle square starts marked. Turn off for cards with 25 numbers.",
     missingCenter: "center number missing — edit the card", save: "Save", cancel: "Cancel", del: "Delete", confirmDel: "Confirm delete",
     welcome: "What should we call you?", skip: "Skip", tie: "It’s a tie!",
-    blockPlayer: "Block player until next round", blocked: "Blocked this round",
+    actions: "Actions", actionsFor: name => `Actions for ${name}`, unblock: "Unblock player",
+    manual: "Block until manually unblocked", manualStatus: "Blocked until host unblocks",
+    manualNotice: "You cannot win in this room until the host unblocks you. This block continues across rounds.",
+    remove: "Remove player", confirmRemove: name => `Remove ${name} from the room?`,
+    removeInfo: "This player’s cards will leave the room. They can join again as a new player.",
+    removed: "You were removed from the room. You can join again if you wish.",
+    blockPlayer: "Block until next round", blocked: "Blocked this round",
     blockNotice: "The host blocked you from winning this round. You can win again in the next game.",
     bingoFor: "We have a winner", keepPlaying: "Keep playing", close: "Close", madeBy: "Made by",
   },
@@ -855,6 +885,8 @@ function render() {
   const prev = called.slice(-11, -1).reverse();
   $("recent").innerHTML = prev.length ? prev.map(n => `<span>${letter(n)}${n}</span>`).join("") : `<em style="color:var(--gray-400);font-size:13px">${T.none}</em>`;
   if (me().blocked && $("blocked").hidden) { overlayCalls = []; hideOverlay(); }
+  const notice = me().manualBlock ? T.manualNotice : T.blockNotice;
+  if ($("blocked").textContent !== notice) $("blocked").textContent = notice;
   $("blocked").hidden = !me().blocked;
   document.body.classList.toggle("blocked", me().blocked);
   $("reset").hidden = !room.host;
@@ -897,6 +929,7 @@ function renderPlayers(set) {
   $("onlineCount").textContent = online;
   $("playerCount").textContent = room.players.length;
   if (editingName) return; // don't clobber the name input while typing
+  const focused = document.activeElement.dataset.player;
   const ul = $("players"); ul.innerHTML = "";
   const ordered = [...room.players].sort((a, b) => (b.id === room.me) - (a.id === room.me) || (b.online - a.online) || a.n - b.n);
   for (const p of ordered) {
@@ -904,7 +937,7 @@ function renderPlayers(set) {
     const name = displayName(p);
     let best = Infinity, won = false;
     for (const c of p.cards) { const a = analyse(c, set); if (a.won) won = true; else if (!a.none && a.best) best = Math.min(best, a.best); }
-    const status = p.blocked ? `<span class="tag near">${T.blocked}</span>` : won ? `<span class="tag win">${ICON.check}BINGO!</span>` : best === 1 ? `<span class="tag near">${T.oneLeft}</span>` : "";
+    const status = p.blocked ? `<span class="tag near">${p.manualBlock ? T.manualStatus : T.blocked}</span>` : won ? `<span class="tag win">${ICON.check}BINGO!</span>` : best === 1 ? `<span class="tag near">${T.oneLeft}</span>` : "";
     li.innerHTML = `
       <div class="avatar" style="background:${avatarColor(p.id)}">${esc((name.trim()[0] || "?").toUpperCase())}<span class="dot${p.online ? " on" : ""}" title="${p.online ? "online" : "offline"}"></span></div>
       <div class="pinfo">
@@ -916,12 +949,90 @@ function renderPlayers(set) {
       const e = btn(ICON.pencil, () => startNameEdit(li, p), "icon-btn", true);
       e.title = T.editName; e.setAttribute("aria-label", T.editName);
       li.append(e);
-    } else if (room.host && !p.blocked) {
-      const block = btn(T.blockPlayer, () => act("block", { id: p.id }), "block-player");
-      li.querySelector(".pinfo").append(block);
+    } else if (room.host) {
+      const trigger = btn(T.actions, () => openActions(p), "btn soft player-actions");
+      trigger.dataset.player = p.id;
+      trigger.setAttribute("aria-label", T.actionsFor(name));
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.setAttribute("aria-controls", "actions");
+      trigger.setAttribute("aria-expanded", String(actions.open && target?.id === p.id));
+      li.append(trigger);
     }
     ul.append(li);
   }
+  if (focused) (triggerFor(focused) || ul.querySelector("button"))?.focus({preventScroll:true});
+  if (actions.open) {
+    const current = room.players.find(p => p.id === target.id);
+    if (!room.host || !current || current.name !== target.name || current.blocked !== target.blocked ||
+        current.manualBlock !== target.manualBlock) actions.close();
+    else positionActions();
+  }
+}
+
+const actions = $("actions");
+const triggerFor = id => document.querySelector(`[data-player="${id}"]`);
+let target = null;
+function positionActions() {
+  if (!actions.open || actions.querySelector(".danger")) return;
+  const anchored = matchMedia("(min-width: 768px)").matches;
+  actions.classList.toggle("anchored", anchored);
+  if (!anchored) { actions.style.left = actions.style.top = ""; return; }
+  const rect = triggerFor(target.id).getBoundingClientRect();
+  if (rect.bottom < 0 || rect.top > innerHeight) return actions.close();
+  const h = actions.offsetHeight;
+  const y = rect.bottom + h + 12 <= innerHeight ? rect.bottom + 6 : rect.top - h - 6;
+  actions.style.top = Math.max(6, Math.min(y, innerHeight - h - 6)) + "px";
+  actions.style.left = Math.max(6, Math.min(rect.right - actions.offsetWidth, innerWidth - actions.offsetWidth - 6)) + "px";
+}
+window.addEventListener("resize", positionActions);
+window.addEventListener("scroll", positionActions, true);
+actions.onclick = e => {
+  if (e.target !== actions) return;
+  const r = actions.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) actions.close();
+};
+actions.onclose = () => {
+  if (actions.open) return;
+  const trigger = triggerFor(target.id);
+  trigger?.setAttribute("aria-expanded", "false");
+  (trigger || $("players").querySelector("button"))?.focus({preventScroll:true});
+  target = null;
+};
+function openActions(p) {
+  target = p;
+  triggerFor(p.id).setAttribute("aria-expanded", "true");
+  const title = document.createElement("h2");
+  title.id = "actionTitle";
+  title.tabIndex = -1;
+  title.textContent = T.actionsFor(displayName(p));
+  const choices = document.createElement("div");
+  choices.className = "choices";
+  const cancel = btn(T.cancel, () => actions.close(), "btn ghost dismiss");
+  async function submit(action) {
+    actions.close();
+    if (!await act(action, {id:p.id, name:p.name})) alert(T.somethingWrong);
+  }
+  function confirmRemove() {
+    actions.classList.remove("anchored");
+    actions.style.left = actions.style.top = "";
+    title.textContent = T.confirmRemove(displayName(p));
+    const info = document.createElement("p");
+    info.textContent = T.removeInfo;
+    const buttons = document.createElement("div");
+    buttons.className = "grid2";
+    cancel.classList.remove("dismiss");
+    buttons.append(cancel, btn(T.remove, () => submit("remove-player"), "btn danger"));
+    actions.replaceChildren(title, info, buttons);
+    cancel.focus();
+  }
+  if (p.blocked) choices.append(btn(T.unblock, () => submit("unblock"), "choice"));
+  else choices.append(btn(T.blockPlayer, () => submit("block"), "choice"));
+  if (!p.manualBlock) choices.append(btn(T.manual, () => submit("block-manual"), "choice"));
+  choices.append(btn(T.remove, confirmRemove, "choice remove"));
+  actions.replaceChildren(title, choices, cancel);
+  actions.showModal();
+  positionActions();
+  title.focus({preventScroll:true});
 }
 
 function startNameEdit(li, p) {
@@ -1160,18 +1271,21 @@ function hideOverlay() {
   overlayCalls.shift();
   if (overlayCalls.length) detectWins();
 }
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !overlay.hidden) hideOverlay(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !actions.open && !overlay.hidden) hideOverlay(); });
 
 // ---------- sync ----------
 async function act(action, body, optimistic) {
+  let success = false;
   pending++;
   if (optimistic) { try { optimistic(); } catch {} render(); }
   try {
     const r = await api("POST", `/api/rooms/${code}/${action}`, body);
+    success = r.ok;
     if (r.ok && r.data?.room?.revision >= room.revision) room = r.data.room;
   } catch {}
   pending--;
   render();
+  return success;
 }
 function call(op, n) {
   act("call", { op, n }, () => {
@@ -1214,11 +1328,18 @@ $("copyLink").onclick = async () => {
   setTimeout(() => $("copyLabel").textContent = T.copyLink, 1500);
 };
 
+function leaveRemovedRoom() {
+  if (myRooms()[code]?.token === token) remember(code, {token:null, host:false});
+  code = null;
+  location.replace("/?removed=1");
+}
+
 async function poll() {
   if (pending || !code) return;
   try {
     const r = await api("GET", `/api/rooms/${code}`);
     if (r.status === 404) { show("missing"); return; }
+    if (r.ok && !r.data.room.me) return leaveRemovedRoom();
     if (r.ok && !pending && r.data.room.revision >= room.revision && JSON.stringify(r.data.room) !== JSON.stringify(room)) { room = r.data.room; render(); }
   } catch {}
 }
@@ -1227,6 +1348,7 @@ async function enterRoom(c) {
   code = c; token = (myRooms()[c] || {}).token || null;
   const r = await api("POST", `/api/rooms/${c}/join`, {});
   if (r.status === 404) { show("missing"); return; }
+  if (r.status === 403 && token) return leaveRemovedRoom();
   if (!r.ok) { show("missing"); return; }
   if (r.data.token) token = r.data.token;
   room = r.data.room;
@@ -1261,6 +1383,7 @@ if (m) {
   enterRoom(c);
 } else {
   show("home"); renderRecent();
+  if (params.has("removed")) $("joinErr").textContent = T.removed;
   if (params.get("join")) $("joinCode").value = params.get("join");
 }
 </script>
