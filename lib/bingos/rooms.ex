@@ -70,7 +70,9 @@ defmodule Bingos.Rooms do
   def act(code, token, action, body) do
     with_room(code, token, fn data, player_id ->
       if is_nil(player_id), do: fail(403, "join the room first")
-      {apply_action(data, player_id, action, body), player_id, %{}}
+      updated = apply_action(data, player_id, action, body)
+      updated = if updated == data or action == "me", do: updated, else: score(updated)
+      {updated, player_id, %{}}
     end)
   end
 
@@ -106,6 +108,12 @@ defmodule Bingos.Rooms do
     end)
   end
 
+  defp apply_action(data, me, "block", %{"id" => id}) do
+    unless me == data["host"], do: fail(403, "only the host can block players")
+    if id == me or not Map.has_key?(data["players"], id), do: fail(400, "invalid player")
+    put_in(data, ["players", id, "blocked"], true)
+  end
+
   defp apply_action(data, me, "call", body) do
     unless can_call?(data, me), do: fail(403, "only the host can call numbers")
     called = data["called"]
@@ -132,7 +140,23 @@ defmodule Bingos.Rooms do
           fail(400, "bad op")
       end
 
-    Map.put(data, "called", called)
+    cond do
+      body["op"] == "reset" ->
+        unless me == data["host"], do: fail(403, "only the host can reset")
+
+        data
+        |> Map.put("called", [])
+        |> Map.update("callId", 1, &(&1 + 1))
+        |> Map.update!("players", fn players ->
+          Map.new(players, fn {id, p} -> {id, Map.delete(p, "blocked")} end)
+        end)
+
+      called == data["called"] ->
+        data
+
+      true ->
+        data |> Map.put("called", called) |> Map.update("callId", 1, &(&1 + 1))
+    end
   end
 
   defp apply_action(data, me, "settings", body) do
@@ -163,6 +187,41 @@ defmodule Bingos.Rooms do
 
   # ---------- helpers ----------
 
+  @lines %{
+    "row" => for(i <- 0..4, do: Enum.to_list((5 * i)..(5 * i + 4))),
+    "col" => for(i <- 0..4, do: Enum.take_every(i..24, 5)),
+    "diag" => [[0, 6, 12, 18, 24], [4, 8, 12, 16, 20]],
+    "full" => [Enum.to_list(0..24)]
+  }
+
+  # Keep the call that first completed each line, even across separate card
+  # submissions or several calls between two browser polls.
+  defp score(data) do
+    called = MapSet.new(data["called"])
+    free = Map.get(data, "free", true)
+
+    lines =
+      for {rule, patterns} <- @lines,
+          data["rules"][rule],
+          cells <- patterns,
+          do: {Enum.join(cells, "."), cells}
+
+    wins =
+      for {id, player} <- data["players"],
+          !player["blocked"],
+          card <- player["cards"],
+          key = id <> ":" <> card["id"],
+          nums = List.to_tuple(card["nums"]),
+          {line, cells} <- lines,
+          Enum.all?(cells, fn i -> (free and i == 12) or MapSet.member?(called, elem(nums, i)) end),
+          into: %{} do
+        signature = key <> ":" <> line
+        {signature, data["wins"][signature] || Map.get(data, "callId", 0)}
+      end
+
+    Map.put(data, "wins", wins)
+  end
+
   defp with_room(code, token, fun) do
     Repo.transaction(fn ->
       room = Repo.one(from r in Room, where: r.code == ^code, lock: "FOR UPDATE")
@@ -171,8 +230,14 @@ defmodule Bingos.Rooms do
       try do
         {data, player_id, extra} = fun.(room.data, player_for(room.data, token))
 
-        if data != room.data,
-          do: room |> Ecto.Changeset.change(data: data) |> Repo.update!(force: true)
+        data =
+          if data != room.data do
+            data = Map.update(data, "revision", 1, &(&1 + 1))
+            room |> Ecto.Changeset.change(data: data) |> Repo.update!(force: true)
+            data
+          else
+            data
+          end
 
         if player_id, do: Presence.touch(code, player_id)
         Map.put(extra, "room", view(code, data, player_id))
@@ -198,6 +263,7 @@ defmodule Bingos.Rooms do
           "name" => p["name"],
           "n" => p["n"],
           "cards" => p["cards"],
+          "blocked" => Map.get(p, "blocked", false),
           "online" => Presence.online?(code, id),
           "host" => id == data["host"]
         }
@@ -205,6 +271,8 @@ defmodule Bingos.Rooms do
 
     %{
       "code" => code,
+      "revision" => Map.get(data, "revision", 0),
+      "wins" => Map.get_lazy(data, "wins", fn -> score(data)["wins"] end),
       "called" => data["called"],
       "rules" => data["rules"],
       "open" => Map.get(data, "open", false),
@@ -275,7 +343,11 @@ defmodule Bingos.Rooms do
 
     id = c["id"] |> str() |> String.replace(~r/[^A-Za-z0-9_-]/, "") |> String.slice(0, 40)
     if id == "", do: fail(400, "bad card id")
-    %{"id" => id, "name" => c["name"] |> str() |> String.slice(0, 40), "nums" => nums}
+    card = %{"id" => id, "name" => c["name"] |> str() |> String.slice(0, 40), "nums" => nums}
+
+    if is_boolean(c["customName"]),
+      do: Map.put(card, "customName", c["customName"]),
+      else: card
   end
 
   defp int!(n) when is_integer(n), do: n

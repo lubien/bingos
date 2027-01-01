@@ -165,4 +165,67 @@ defmodule Bingos.RoomsTest do
   test "unknown action is a 404", %{code: code, host: host} do
     assert {:error, 404, _} = Rooms.act(code, host, "explode", %{})
   end
+
+  test "simultaneous lines keep their call across late cards and later draws", %{
+    code: code,
+    host: host,
+    guest: guest
+  } do
+    {:ok, _} = Rooms.act(code, host, "card", @old_card)
+    for n <- Enum.take(@old_card["nums"], 5), do: draw(code, host, n)
+    {:ok, %{"room" => room}} = Rooms.act(code, guest, "card", @old_card)
+    assert Map.values(room["wins"]) == [5, 5]
+    assert draw(code, host, 72)["wins"] == room["wins"]
+    {:ok, _} = Rooms.act(code, host, "call", %{"op" => "undo"})
+    {:ok, %{"room" => room}} = Rooms.act(code, host, "call", %{"op" => "undo"})
+    assert room["wins"] == %{}
+    assert Map.values(draw(code, host, 61)["wins"]) == [9, 9]
+  end
+
+  test "only the host can block and release players, even in open rooms", %{
+    code: code,
+    host: host,
+    guest: guest
+  } do
+    {:ok, %{"room" => room}} = Rooms.join(code, guest)
+    target = %{"id" => room["me"]}
+    {:ok, _} = Rooms.act(code, host, "settings", %{"open" => true})
+    assert {:error, 403, _} = Rooms.act(code, guest, "block", target)
+    assert {:error, 400, _} = Rooms.act(code, host, "block", %{"id" => "missing"})
+    assert {:error, 400, _} = Rooms.act(code, host, "block", %{"id" => hd(room["players"])["id"]})
+    {:ok, _} = Rooms.act(code, guest, "card", @old_card)
+    for n <- Enum.take(@old_card["nums"], 5), do: draw(code, host, n)
+    {:ok, %{"room" => blocked}} = Rooms.act(code, host, "block", target)
+    assert blocked["wins"] == %{}
+    assert {:error, 403, _} = Rooms.act(code, guest, "call", %{"op" => "reset"})
+    {:ok, _} = Rooms.act(code, guest, "card", %{@old_card | "id" => "new"})
+    {:ok, %{"room" => again}} = Rooms.join(code, guest)
+    assert List.last(again["players"])["blocked"]
+    assert draw(code, host, 72)["wins"] == %{}
+    {:ok, %{"room" => reset}} = Rooms.act(code, host, "call", %{"op" => "reset"})
+    refute List.last(reset["players"])["blocked"]
+    for n <- Enum.take(@old_card["nums"], 4), do: draw(code, host, n)
+    assert map_size(draw(code, host, 61)["wins"]) == 2
+  end
+
+  test "server scores enabled patterns with and without a free center", %{code: code, host: host} do
+    {:ok, _} = Rooms.act(code, host, "card", @full_card)
+    for n <- [5, 20, 49, 75], do: draw(code, host, n)
+    {:ok, %{"room" => room}} = Rooms.get(code, host)
+    assert room["wins"] == %{}
+
+    rules = %{"diag" => true, "full" => true}
+    {:ok, %{"room" => room}} = Rooms.act(code, host, "settings", %{"rules" => rules})
+    assert Map.values(room["wins"]) == [4]
+    {:ok, %{"room" => room}} = Rooms.act(code, host, "settings", %{"free" => false})
+    assert room["wins"] == %{}
+    for n <- @full_card["nums"], do: draw(code, host, n)
+    {:ok, %{"room" => room}} = Rooms.get(code, host)
+    assert map_size(room["wins"]) == 13
+  end
+
+  defp draw(code, host, n) do
+    {:ok, %{"room" => room}} = Rooms.act(code, host, "call", %{"op" => "add", "n" => n})
+    room
+  end
 end

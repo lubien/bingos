@@ -171,12 +171,13 @@
   footer a:hover { color:var(--purple-700); }
 
   /* ── BINGO overlay (Sorteios "winner" screen) ───────── */
-  .overlay { position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden;
-             padding:24px; text-align:center; background:linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4c1d95 100%); animation:fade-in .35s ease-out; }
+  .overlay { position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:safe center; overflow:auto;
+             padding:48px 24px; text-align:center; background:linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4c1d95 100%); animation:fade-in .35s ease-out; }
   .overlay .x { position:absolute; right:20px; top:calc(20px + env(safe-area-inset-top)); border:0; background:transparent; border-radius:999px; padding:8px; color:var(--indigo-300); }
   .overlay .x:hover { background:var(--indigo-800); color:#fff; }
   .overlay .x svg { width:24px; height:24px; }
-  .overlay .eyebrow { color:var(--indigo-400); letter-spacing:.2em; }
+  .overlay .eyebrow { color:var(--indigo-300); letter-spacing:.2em; }
+  .overlay .eyebrow.tie { font-size:20px; font-weight:800; }
   .overlay h2 { margin:4px 0 24px; font-size:56px; font-weight:900; color:#fff; letter-spacing:.02em; line-height:1; }
   .overlay .winner { animation:winner-enter .65s cubic-bezier(.16,1,.3,1) both; display:flex; flex-direction:column; align-items:center; }
   .overlay .wcard { background:rgb(255 255 255 / .06); border:2px solid var(--indigo-400); border-radius:16px; padding:12px; width:min(300px, 80vw);
@@ -276,10 +277,33 @@
   .waiting i { width:8px; height:8px; border-radius:50%; background:var(--indigo-400); animation:blink 1.4s ease-in-out infinite; flex:none; }
   @keyframes blink { 50% { opacity:.25; } }
   .overlay .who { color:#fff; font-size:26px; font-weight:700; margin:0 0 16px; }
+  #welcome { width:min(400px,92vw); padding:24px; border:0; border-radius:16px; color:var(--gray-900); box-shadow:var(--shadow); }
+  #welcome::backdrop { background:rgb(30 27 75 / .6); }
+  #welcome h2 { margin:0 0 16px; }
+  #welcome .grid2 { margin-top:20px; }
+  .block-player { padding:4px 0; border:0; background:none; color:var(--amber-700); font-size:12px; font-weight:600; text-align:left; }
+  .block-player:hover { text-decoration:underline; }
+  #blocked { position:sticky; top:0; z-index:40; background:var(--amber-50); color:#92400e; padding:14px 20px; text-align:center; font-weight:600; }
+  body.blocked::after { content:""; position:fixed; inset:0; pointer-events:none; border:4px solid var(--amber-400); z-index:60; }
+  .winners { display:flex; flex-wrap:wrap; gap:28px; justify-content:center; max-width:100%; }
+  .winner { max-width:min(300px,80vw); overflow-wrap:anywhere; }
+  .overlay .owner { margin:-14px 0 14px; color:var(--indigo-200); font-size:17px; }
 </style>
 </head>
 <body>
 
+<dialog id="welcome" aria-labelledby="welcomeTitle">
+  <form method="dialog">
+    <h2 id="welcomeTitle" data-i18n="welcome"></h2>
+    <label for="firstName" class="label" data-i18n="nameField"></label>
+    <input id="firstName" class="field" maxlength="40" autocomplete="nickname" autofocus>
+    <div class="grid2">
+      <button type="button" class="btn gray" id="skipName" data-i18n="skip"></button>
+      <button class="btn" type="submit" data-i18n="save"></button>
+    </div>
+  </form>
+</dialog>
+<div id="blocked" role="alert" data-i18n="blockNotice" hidden></div>
 <header>
   <div class="bar">
     <a class="brand" href="/">
@@ -479,6 +503,9 @@ const I18N = {
     fillAll: "Preencha os 24 números (o centro é livre)", fillAll25: "Preencha os 25 números (sem casa livre)",
     freeCenter: "Centro livre", freeCenterHint: "A casa do meio já vem marcada. Desligue para cartelas com 25 números.",
     missingCenter: "falta o número do centro — edite a cartela", save: "Salvar", cancel: "Cancelar", del: "Excluir", confirmDel: "Confirmar exclusão",
+    welcome: "Como quer ser chamado?", skip: "Ignorar", tie: "Empate!",
+    blockPlayer: "Bloquear jogador até próxima rodada", blocked: "Bloqueado nesta rodada",
+    blockNotice: "O administrador bloqueou seu bingo nesta rodada. Você poderá fazer bingo novamente na próxima partida.",
     bingoFor: "Temos um vencedor", keepPlaying: "Continuar jogando", close: "Fechar", madeBy: "Feito por",
   },
   en: {
@@ -503,6 +530,9 @@ const I18N = {
     fillAll: "Fill in all 24 numbers (the center is free)", fillAll25: "Fill in all 25 numbers (no free space)",
     freeCenter: "Free center", freeCenterHint: "The middle square starts marked. Turn off for cards with 25 numbers.",
     missingCenter: "center number missing — edit the card", save: "Save", cancel: "Cancel", del: "Delete", confirmDel: "Confirm delete",
+    welcome: "What should we call you?", skip: "Skip", tie: "It’s a tie!",
+    blockPlayer: "Block player until next round", blocked: "Blocked this round",
+    blockNotice: "The host blocked you from winning this round. You can win again in the next game.",
     bingoFor: "We have a winner", keepPlaying: "Keep playing", close: "Close", madeBy: "Made by",
   },
 };
@@ -527,7 +557,7 @@ function applyLang() {
   $("qrToggle").textContent = qrShown ? T.hideQr : T.showQr;
   if (view === "home") renderRecent();
   if (room) render();
-  if (overlayKey) showOverlay(overlayKey);
+
 }
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => {
   lang = b.dataset.lang; try { localStorage.setItem("lang", lang); } catch {}
@@ -585,7 +615,7 @@ $("createRoom").onclick = async () => {
   const b = $("createRoom"); b.disabled = true;
   const r = await api("POST", "/api/rooms", {});
   if (!r.ok) { b.disabled = false; $("joinErr").textContent = T.somethingWrong; return; }
-  remember(r.data.room.code, { token: r.data.token, host: true });
+  remember(r.data.room.code, { token: r.data.token, host: true, firstVisit: true });
   location.href = `/rooms/${r.data.room.code}`;
 };
 
@@ -607,8 +637,8 @@ let pending = 0;
 const editing = {};     // card id -> {name, vals:[25 strings], isNew}
 let editingName = false;
 let lastBall = null;
-let wins = null;        // "playerId:cardId" -> win signature; null until the first load
-let overlayKey = null;
+let wins = null;        // server line signatures -> call IDs
+let overlayCalls = [], overlayContent = null;
 let qrShown = true;
 
 const ICON = {
@@ -694,6 +724,10 @@ function render() {
   $("countBadge").textContent = `${called.length} / 75`;
   const prev = called.slice(-11, -1).reverse();
   $("recent").innerHTML = prev.length ? prev.map(n => `<span>${letter(n)}${n}</span>`).join("") : `<em style="color:var(--gray-400);font-size:13px">${T.none}</em>`;
+  if (me().blocked && $("blocked").hidden) { overlayCalls = []; hideOverlay(); }
+  $("blocked").hidden = !me().blocked;
+  document.body.classList.toggle("blocked", me().blocked);
+  $("reset").hidden = !room.host;
   $("undo").disabled = !called.length;
   $("callControls").hidden = !room.canCall;
   $("waitingHost").hidden = room.canCall;
@@ -701,7 +735,7 @@ function render() {
   renderRules();
   renderPlayers(set);
   renderCards(set, last);
-  detectWins(set);
+  if (!pending) detectWins();
 }
 
 function renderRules() {
@@ -740,7 +774,7 @@ function renderPlayers(set) {
     const name = displayName(p);
     let best = Infinity, won = false;
     for (const c of p.cards) { const a = analyse(c, set); if (a.won) won = true; else if (!a.none && a.best) best = Math.min(best, a.best); }
-    const status = won ? `<span class="tag win">${ICON.check}BINGO!</span>` : best === 1 ? `<span class="tag near">${T.oneLeft}</span>` : "";
+    const status = p.blocked ? `<span class="tag near">${T.blocked}</span>` : won ? `<span class="tag win">${ICON.check}BINGO!</span>` : best === 1 ? `<span class="tag near">${T.oneLeft}</span>` : "";
     li.innerHTML = `
       <div class="avatar" style="background:${avatarColor(p.id)}">${esc((name.trim()[0] || "?").toUpperCase())}<span class="dot${p.online ? " on" : ""}" title="${p.online ? "online" : "offline"}"></span></div>
       <div class="pinfo">
@@ -752,6 +786,9 @@ function renderPlayers(set) {
       const e = btn(ICON.pencil, () => startNameEdit(li, p), "icon-btn", true);
       e.title = T.editName; e.setAttribute("aria-label", T.editName);
       li.append(e);
+    } else if (room.host && !p.blocked) {
+      const block = btn(T.blockPlayer, () => act("block", { id: p.id }), "block-player");
+      li.querySelector(".pinfo").append(block);
     }
     ul.append(li);
   }
@@ -795,7 +832,8 @@ function renderCards(set, last) {
     if (ed) el.append(editView(card, ed));
     else {
       const a = analyse(card, set);
-      if (a.won) el.classList.add("win"); else if (a.best === 1) el.classList.add("near");
+      if (me().blocked) { a.won = false; a.lineCells.clear(); a.need.clear(); }
+      else if (a.won) el.classList.add("win"); else if (a.best === 1) el.classList.add("near");
       el.append(playView(card, a, last));
     }
     wrap.append(el);
@@ -803,19 +841,25 @@ function renderCards(set, last) {
   if (focusKey) { const f = wrap.querySelector(`[data-key="${focusKey}"]`); if (f) { f.focus(); if (f.setSelectionRange && f.type === "text") f.setSelectionRange(f.value.length, f.value.length); } }
 }
 
-// celebrate when any card in the room gains a line it didn't have before
-function detectWins(set) {
-  const next = {}; let fresh = null;
-  for (const p of room.players) for (const c of p.cards) {
-    const a = analyse(c, set);
-    if (!a.won) continue;
-    const key = `${p.id}:${c.id}`;
-    next[key] = a.done.map(l => l.cells.join("."));
-    const before = new Set((wins && wins[key]) || []);
-    if (wins && next[key].some(s => !before.has(s)) && (!fresh || p.id === room.me)) fresh = key;
+// Rebuild the whole result for the call, even if an earlier winner was dismissed.
+function detectWins() {
+  const fresh = Object.entries(room.wins).filter(([line, call]) => wins && wins[line] !== call);
+  wins = room.wins;
+  // Two different draws may arrive in one poll. Show them in order, never as a tie.
+  const active = new Set(Object.values(wins));
+  overlayCalls = [...new Set([...overlayCalls, ...fresh.map(([, call]) => call)])]
+    .filter(call => active.has(call)).sort((a, b) => a - b);
+  if (!overlayCalls.length) { hideOverlay(); return; }
+  const keys = new Set();
+  for (const [line, call] of Object.entries(wins)) {
+    if (call === overlayCalls[0]) keys.add(line.slice(0, line.lastIndexOf(":")));
   }
-  wins = next;
-  if (fresh) showOverlay(fresh);
+  const winners = [];
+  for (const p of room.players) for (const card of p.cards) {
+    if (keys.has(`${p.id}:${card.id}`)) winners.push({p, card});
+  }
+  if (winners.length) showOverlay(winners);
+  else hideOverlay();
 }
 
 function miniGrid(card, a, last, clickable) {
@@ -844,14 +888,15 @@ function playView(card, a, last) {
   const frag = document.createDocumentFragment();
   const head = document.createElement("div"); head.className = "card-head";
   const nm = document.createElement("span"); nm.className = "name"; nm.textContent = card.name || T.card;
-  const edit = btn(ICON.pencil, () => { editing[card.id] = { name: card.name, vals: card.nums.map(n => n ? String(n) : "") }; render(); }, "icon-btn", true);
+  const edit = btn(ICON.pencil, () => { editing[card.id] = { name: card.name, customName: card.customName, vals: card.nums.map(n => n ? String(n) : "") }; render(); }, "icon-btn", true);
   edit.title = T.edit; edit.setAttribute("aria-label", T.edit);
   head.append(nm, edit); frag.append(head);
   frag.append(miniGrid(card, a, last, true));
 
   const st = document.createElement("div"); st.className = "status";
   const m = `<span>${T.marked(a.marked, a.total)}</span>`;
-  if (a.missingCenter) st.innerHTML = `<span class="tag near">${T.missingCenter}</span>`;
+  if (me().blocked) st.innerHTML = m;
+  else if (a.missingCenter) st.innerHTML = `<span class="tag near">${T.missingCenter}</span>`;
   else if (a.won) st.innerHTML = `<span class="tag win">${ICON.check}${doneLabel(a.done)}</span>${m}`;
   else if (a.none) st.innerHTML = `${m}<span>· ${T.pickRules}</span>`;
   else st.innerHTML = `${m}${a.best === 1 ? `<span class="tag near">${T.oneLeft}</span>` : `<span>· ${T.nLeft(a.best)}</span>`}`;
@@ -864,7 +909,7 @@ function editView(card, ed) {
   const head = document.createElement("div"); head.className = "card-head";
   const name = document.createElement("input");
   name.className = "field"; name.placeholder = T.namePh; name.value = ed.name || ""; name.dataset.key = card.id + ":name"; name.maxLength = 40;
-  name.oninput = () => ed.name = name.value;
+  name.oninput = () => { ed.name = name.value; ed.customName = true; };
   head.append(name); frag.append(head);
 
   const g = document.createElement("div"); g.className = "cgrid";
@@ -913,7 +958,7 @@ function editView(card, ed) {
     btn(T.save, () => {
       if (!mark()) return;
       if (ed.vals.some((v, i) => v === "" && !isFreeCell(i))) { err.textContent = freeOn() ? T.fillAll : T.fillAll25; return; }
-      const c = { id: card.id, name: ed.name || "", nums: ed.vals.map(v => v === "" ? 0 : Number(v)) };
+      const c = { id: card.id, name: ed.name || "", customName: ed.customName, nums: ed.vals.map(v => v === "" ? 0 : Number(v)) };
       delete editing[card.id];
       act("card", c, () => { const mc = me().cards, i = mc.findIndex(x => x.id === c.id); if (i >= 0) mc[i] = c; else mc.push(c); });
     }, "btn"),
@@ -939,37 +984,52 @@ function btn(label, fn, cls, html) {
 
 // ---------- BINGO overlay ----------
 const overlay = $("overlay");
-function showOverlay(key) {
-  const [pid, cid] = key.split(":");
-  const p = room.players.find(x => x.id === pid), card = p && p.cards.find(c => c.id === cid);
-  const a = card && analyse(card, new Set(room.called));
-  if (!a || !a.won) { hideOverlay(); return; }
-  overlayKey = key;
+function showOverlay(winners) {
+  const content = JSON.stringify([lang, room.called, room.free, room.rules,
+    winners.map(({p, card}) => [p.id, p.name, p.cards.length, card])]);
+  if (!overlay.hidden && content === overlayContent) return;
+  overlayContent = content;
+  const title = winners.length > 1 ? T.tie : winners[0].p.id === room.me ? T.youWon : T.bingoFor;
   const sparks = [
     ["10%", "8%", 6, "#818cf8", .5, 0], ["18%", "85%", 4, "#d8b4fe", .6, .7], ["35%", "6%", 8, "#a5b4fc", .3, 1.4],
     ["25%", "90%", 6, "#fff", .2, 2.1], ["78%", "12%", 4, "#c084fc", .4, .4], ["70%", "88%", 8, "#c7d2fe", .25, 1.1],
     ["50%", "25%", 4, "#fff", .15, 1.8], ["62%", "75%", 6, "#d8b4fe", .35, .9],
   ].map(([t, l, s, c, o, d]) => `<div class="spark" style="top:${t};left:${l};width:${s}px;height:${s}px;background:${c};opacity:${o};animation-delay:${d}s"></div>`).join("");
-  const label = doneLabel(a.done).replace(/^BINGO! /, "");
   overlay.innerHTML = `${sparks}
     <button class="x" type="button" aria-label="${T.close}">${ICON.x}</button>
-    <div class="eyebrow">${pid === room.me ? T.youWon : T.bingoFor}</div>
+    <div class="eyebrow${winners.length > 1 ? " tie" : ""}">${title}</div>
     <h2>BINGO!</h2>
-    <div class="winner">
-      <p class="who"></p>
-      <div class="wcard"><div class="name"></div></div>
-      <div class="what">${label[0].toUpperCase() + label.slice(1)}</div>
-      <button class="btn" type="button" id="keep">🎉 ${T.keepPlaying}</button>
-    </div>`;
-  overlay.querySelector(".who").textContent = displayName(p);
-  overlay.querySelector(".wcard .name").textContent = card.name || T.card;
-  overlay.querySelector(".wcard").append(miniGrid(card, a, null, false));
+    <div class="winners"></div>
+    <button class="btn" type="button" id="keep">🎉 ${T.keepPlaying}</button>`;
+  const set = new Set(room.called);
+  for (const {p, card} of winners) {
+    const a = analyse(card, set);
+    const label = doneLabel(a.done).replace(/^BINGO! /, "");
+    const name = card.name.trim();
+    // Older cards only stored the localized label, without its origin.
+    const generated = /^(Cartela|Card) ([1-9]|[1-3][0-9]|40)$/.test(name);
+    const custom = p.cards.length > 1 && name && (card.customName ?? !generated);
+    const el = document.createElement("div");
+    el.className = "winner";
+    el.innerHTML = `<p class="who">${esc(custom ? name : displayName(p))}</p>
+      ${custom ? `<p class="owner">${esc(displayName(p))}</p>` : ""}
+      <div class="wcard">${custom ? "" : `<div class="name">${esc(name || T.card)}</div>`}</div>
+      <div class="what">${label[0].toUpperCase() + label.slice(1)}</div>`;
+    el.querySelector(".wcard").append(miniGrid(card, a, null, false));
+    overlay.querySelector(".winners").append(el);
+  }
   overlay.querySelector(".x").onclick = hideOverlay;
   overlay.querySelector("#keep").onclick = hideOverlay;
   overlay.hidden = false;
-  overlay.querySelector("#keep").focus();
+  overlay.scrollTop = 0;
+  overlay.querySelector("#keep").focus({preventScroll:true});
 }
-function hideOverlay() { overlay.hidden = true; overlay.innerHTML = ""; overlayKey = null; }
+function hideOverlay() {
+  overlay.hidden = true;
+  overlay.innerHTML = "";
+  overlayCalls.shift();
+  if (overlayCalls.length) detectWins();
+}
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !overlay.hidden) hideOverlay(); });
 
 // ---------- sync ----------
@@ -978,7 +1038,7 @@ async function act(action, body, optimistic) {
   if (optimistic) { try { optimistic(); } catch {} render(); }
   try {
     const r = await api("POST", `/api/rooms/${code}/${action}`, body);
-    if (r.ok && r.data && r.data.room) room = r.data.room;
+    if (r.ok && r.data?.room?.revision >= room.revision) room = r.data.room;
   } catch {}
   pending--;
   render();
@@ -1002,7 +1062,7 @@ $("quick").onsubmit = e => {
 $("undo").onclick = () => call("undo");
 $("addCard").onclick = () => {
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  editing[id] = { isNew: true, name: T.cardN(myCards().length + 1), vals: Array(25).fill("") };
+  editing[id] = { isNew: true, customName: false, name: T.cardN(myCards().length + 1), vals: Array(25).fill("") };
   render();
   document.querySelector(`[data-key="${id}:0"]`)?.focus();
 };
@@ -1029,7 +1089,7 @@ async function poll() {
   try {
     const r = await api("GET", `/api/rooms/${code}`);
     if (r.status === 404) { show("missing"); return; }
-    if (r.ok && !pending && JSON.stringify(r.data.room) !== JSON.stringify(room)) { room = r.data.room; render(); }
+    if (r.ok && !pending && r.data.room.revision >= room.revision && JSON.stringify(r.data.room) !== JSON.stringify(room)) { room = r.data.room; render(); }
   } catch {}
 }
 
@@ -1040,7 +1100,8 @@ async function enterRoom(c) {
   if (!r.ok) { show("missing"); return; }
   if (r.data.token) token = r.data.token;
   room = r.data.room;
-  remember(c, { token, host: room.host });
+  const firstVisit = r.data.token || myRooms()[c]?.firstVisit;
+  remember(c, { token, host: room.host, firstVisit: false });
   document.title = `${c} · Lubien Bingos`;
   const link = `${location.origin}/rooms/${c}`;
   $("inviteLink").value = link; $("bigCode").textContent = c;
@@ -1048,6 +1109,15 @@ async function enterRoom(c) {
   qrShown = room.host; $("qrPanel").hidden = !qrShown;
   show("room");
   applyLang();
+  if (firstVisit && !me().name) {
+    const input = $("firstName");
+    input.placeholder = displayName(me());
+    $("skipName").onclick = () => $("welcome").close();
+    $("welcome").querySelector("form").onsubmit = () => {
+      if (input.value.trim()) act("me", { name: input.value.trim() });
+    };
+    $("welcome").showModal();
+  }
   setInterval(poll, 2000);
 }
 
