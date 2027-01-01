@@ -171,12 +171,13 @@
   footer a:hover { color:var(--purple-700); }
 
   /* ── BINGO overlay (Sorteios "winner" screen) ───────── */
-  .overlay { position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden;
-             padding:24px; text-align:center; background:linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4c1d95 100%); animation:fade-in .35s ease-out; }
+  .overlay { position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:safe center; overflow:auto;
+             padding:48px 24px; text-align:center; background:linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4c1d95 100%); animation:fade-in .35s ease-out; }
   .overlay .x { position:absolute; right:20px; top:calc(20px + env(safe-area-inset-top)); border:0; background:transparent; border-radius:999px; padding:8px; color:var(--indigo-300); }
   .overlay .x:hover { background:var(--indigo-800); color:#fff; }
   .overlay .x svg { width:24px; height:24px; }
-  .overlay .eyebrow { color:var(--indigo-400); letter-spacing:.2em; }
+  .overlay .eyebrow { color:var(--indigo-300); letter-spacing:.2em; }
+  .overlay .eyebrow.tie { font-size:20px; font-weight:800; }
   .overlay h2 { margin:4px 0 24px; font-size:56px; font-weight:900; color:#fff; letter-spacing:.02em; line-height:1; }
   .overlay .winner { animation:winner-enter .65s cubic-bezier(.16,1,.3,1) both; display:flex; flex-direction:column; align-items:center; }
   .overlay .wcard { background:rgb(255 255 255 / .06); border:2px solid var(--indigo-400); border-radius:16px; padding:12px; width:min(300px, 80vw);
@@ -276,10 +277,111 @@
   .waiting i { width:8px; height:8px; border-radius:50%; background:var(--indigo-400); animation:blink 1.4s ease-in-out infinite; flex:none; }
   @keyframes blink { 50% { opacity:.25; } }
   .overlay .who { color:#fff; font-size:26px; font-weight:700; margin:0 0 16px; }
+  #welcome { width:min(400px,92vw); padding:24px; border:0; border-radius:16px; color:var(--gray-900); box-shadow:var(--shadow); }
+  #welcome::backdrop { background:rgb(30 27 75 / .6); }
+  #welcome h2 { margin:0 0 16px; }
+  #welcome .grid2 { margin-top:20px; }
+  .player-actions { min-height:40px; flex:none; }
+  .player-actions::after { content:""; width:6px; height:6px; margin:-3px 2px 0 4px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
+  #actions { border:1px solid var(--gray-200); border-radius:16px; width:min(380px,92vw); padding:18px;
+    color:var(--gray-900); box-shadow:0 12px 38px rgb(30 27 75 / .22); overflow-wrap:anywhere; }
+  #actions::backdrop { background:rgb(30 27 75 / .5); }
+  #actions.anchored { position:fixed; inset:auto; margin:0; width:320px; padding:10px; border-radius:12px; }
+  #actions.anchored::backdrop { background:transparent; }
+  #actions h2 { margin:0; padding:6px 10px 14px; font-size:18px; }
+  #actions.anchored h2 { font-size:14px; padding-bottom:10px; }
+  #actions p { margin:0 10px 20px; font-size:14px; line-height:1.5; color:var(--gray-600); }
+  #actions .choice { display:block; width:100%; min-height:48px; padding:10px; border:0; border-radius:8px; text-align:left;
+    background:white; color:var(--gray-900); font-weight:500; font-size:14px; }
+  #actions .choice:hover, #actions .choice:focus-visible { background:var(--indigo-50); color:var(--indigo-700); }
+  #actions .choice.remove { color:var(--red-600); }
+  #actions .choice.remove:hover { background:var(--red-50); }
+  #actions .choices { border-top:1px solid var(--gray-100); padding-top:4px; }
+  #actions .btn { min-height:44px; }
+  #actions .dismiss { width:100%; margin-top:8px; }
+  #actions.anchored .dismiss { display:none; }
+  #blocked { position:sticky; top:0; z-index:40; background:var(--amber-50); color:#92400e; padding:14px 20px; text-align:center; font-weight:600; }
+  body.blocked::after { content:""; position:fixed; inset:0; pointer-events:none; border:4px solid var(--amber-400); z-index:60; }
+  .winners { display:flex; flex-wrap:wrap; gap:28px; justify-content:center; max-width:100%; }
+  .winner { max-width:min(300px,80vw); overflow-wrap:anywhere; }
+  .overlay .owner { margin:-14px 0 14px; color:var(--indigo-200); font-size:17px; }
+
+  /* Kiosk */
+  html:has(#kiosk[open]) { overflow:hidden; }
+  .o-ball .phead { flex-wrap:wrap; justify-content:flex-start; }
+  #countBadge { margin-left:0; }
+  #enterKiosk { margin-left:auto; padding:6px 9px; font-size:13px; }
+  @media (max-width:370px) {
+    #enterKiosk { width:100%; }
+  }
+  #kiosk { margin:0; padding:0; border:0; width:100%; height:100dvh; max-width:none; max-height:none;
+           color:var(--gray-900); background:var(--gray-50); font-variant-numeric:tabular-nums; line-height:1; }
+  #kiosk[open] { display:grid; grid-template-rows:38% 1fr; grid-template-columns:100%; }
+  .k-current { background:var(--indigo-700); color:white; display:flex; align-items:center;
+               justify-content:center; gap:8vw; padding:env(safe-area-inset-top) 5vw 0; }
+  .k-current > div { display:grid; justify-items:center; gap:1.8vmin; }
+  .k-label { font-size:max(12px,2.4vmin); font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  #kBall { --size:min(23vw,28dvh); width:var(--size); aspect-ratio:1; display:grid; place-content:center;
+           text-align:center; border-radius:50%; background:radial-gradient(circle at 36% 28%,white 44%,var(--indigo-100));
+           color:var(--indigo-800); box-shadow:0 0 0 1vmin #ffffff26,0 2vmin 4vmin #312e8180;
+           font-size:calc(var(--size) * .48); font-weight:800; }
+  #kBall small { font-size:.4em; color:var(--indigo-600); }
+  #kRecent { display:flex; gap:1vmin; }
+  #kRecent span { background:var(--indigo-800); border:1px solid #ffffff40; border-radius:1.4vmin;
+                  padding:.35em .3em; font-size:min(5vw,8vmin); font-weight:700; }
+  #kRecent small { display:block; margin-bottom:.2em; text-align:center; color:var(--indigo-200); font-size:.55em; }
+  .k-history { display:flex; flex-direction:column; gap:1.4vmin; padding:1.4vmin 2vmin 2vmin;
+               padding-left:max(2vmin,env(safe-area-inset-left)); padding-right:max(2vmin,env(safe-area-inset-right));
+               padding-bottom:max(2vmin,env(safe-area-inset-bottom)); }
+  .k-top { display:flex; align-items:center; gap:1em; }
+  #kCount { font-size:max(14px,2.6vmin); font-weight:600; color:var(--indigo-700); }
+  #exitKiosk { margin-left:auto; display:grid; place-items:center; width:44px; height:44px; border:0;
+               background:transparent; border-radius:50%; color:var(--gray-600); }
+  #exitKiosk:hover { background:var(--gray-200); }
+  #exitKiosk svg { width:24px; }
+  /* Five fixed rows, transposed to columns on portrait screens. */
+  #kBoard { flex:1; container-type:size; display:grid; grid-template-columns:.75fr repeat(15,1fr);
+            grid-template-rows:repeat(5,1fr); gap:.65vmin; }
+  #kBoard > * { display:grid; place-items:center; border-radius:.8vmin; font-weight:700; font-size:min(3.6cqw,13cqh); }
+  #kBoard b { color:var(--indigo-700); font-weight:800; }
+  #kBoard span { background:var(--gray-200); color:var(--gray-700); }
+  #kBoard .on { background:var(--indigo-700); color:white; }
+  #kBoard [aria-current] { background:var(--amber-400); color:var(--gray-900);
+                           box-shadow:inset 0 0 0 .35vmin var(--gray-900); }
+  #kEmpty { font-size:min(3.5vw,4vmin); font-weight:600; }
+  @media (orientation:portrait) {
+    .k-current { flex-direction:column; gap:1.5dvh; }
+    .k-current > div { gap:1dvh; }
+    #kBall { --size:min(45vw,19dvh); }
+    .k-label { font-size:max(12px,3.2vmin); }
+    #kRecent span { display:flex; align-items:baseline; gap:.12em; font-size:min(6vw,3dvh); padding:.28em .48em; }
+    #kRecent small { margin:0; font-size:.7em; }
+    #kBoard { grid-auto-flow:column; grid-template-columns:repeat(5,1fr); grid-template-rows:repeat(16,1fr); }
+    #kBoard > * { font-size:min(9cqw,4.6cqh); }
+    .k-top { justify-content:center; padding:1vmin 0; }
+  }
+  @media (orientation:portrait), (max-height:540px) {
+    #exitKiosk { position:absolute; top:max(1vmin,env(safe-area-inset-top)); right:max(1vmin,env(safe-area-inset-right)); color:white; }
+    #exitKiosk:hover { background:var(--indigo-800); }
+    #exitKiosk:focus-visible { outline-color:white; }
+  }
 </style>
 </head>
 <body>
 
+<dialog id="welcome" aria-labelledby="welcomeTitle">
+  <form method="dialog">
+    <h2 id="welcomeTitle" data-i18n="welcome"></h2>
+    <label for="firstName" class="label" data-i18n="nameField"></label>
+    <input id="firstName" class="field" maxlength="40" autocomplete="nickname" autofocus>
+    <div class="grid2">
+      <button type="button" class="btn gray" id="skipName" data-i18n="skip"></button>
+      <button class="btn" type="submit" data-i18n="save"></button>
+    </div>
+  </form>
+</dialog>
+<dialog id="actions" aria-labelledby="actionTitle"></dialog>
+<div id="blocked" role="alert" hidden></div>
 <header>
   <div class="bar">
     <a class="brand" href="/">
@@ -346,10 +448,39 @@
 </div>
 
 <!-- ── Room ──────────────────────────────────────────────── -->
+<dialog id="kiosk" aria-labelledby="enterKiosk">
+  <div class="k-current">
+    <div>
+      <div class="k-label" data-i18n="lastCalled"></div>
+      <div id="kBall" role="status" aria-atomic="true"></div>
+    </div>
+    <div id="kPrevious">
+      <div class="k-label" data-i18n="previous"></div>
+      <div id="kRecent"></div>
+    </div>
+    <div id="kEmpty" data-i18n="noBalls"></div>
+  </div>
+  <div class="k-history">
+    <div class="k-top">
+      <span class="k-label" data-i18n="calledBalls"></span>
+      <span id="kCount"></span>
+      <button type="button" id="exitKiosk" aria-keyshortcuts="Escape">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <div id="kBoard"></div>
+  </div>
+</dialog>
+
 <main id="roomView" hidden>
   <aside class="side">
     <section class="panel o-ball">
-      <div class="phead"><h3 data-i18n="lastCalled"></h3><span class="badge" id="countBadge">0 / 75</span></div>
+      <div class="phead"><h3 data-i18n="lastCalled"></h3><span class="badge" id="countBadge">0 / 75</span>
+        <button type="button" class="btn ghost" id="enterKiosk" aria-haspopup="dialog">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg>
+          <span data-i18n="kiosk"></span>
+        </button>
+      </div>
       <div class="pbody">
         <div class="now">
           <div id="ball" class="ball empty">–</div>
@@ -359,13 +490,15 @@
           </div>
         </div>
         <div id="callControls">
-          <form class="quick" id="quick">
-            <input class="field" id="qnum" type="number" inputmode="numeric" min="1" max="75" autocomplete="off" data-i18n-ph="numberPh">
+          <form class="quick" id="quick" novalidate>
+            <input class="field" id="qnum" type="text" inputmode="text" enterkeyhint="send"
+              autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quickError" data-i18n-ph="numberPh">
             <button class="btn lg" type="submit">
               <svg class="i" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/></svg>
               <span data-i18n="mark"></span>
             </button>
           </form>
+          <div class="err" id="quickError" role="alert" hidden></div>
           <div class="row-actions">
             <button class="btn ghost" id="undo" type="button">
               <svg class="i" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.793 2.232a.75.75 0 0 1-.025 1.06L3.622 7.25h10.003a5.375 5.375 0 0 1 0 10.75H10.75a.75.75 0 0 1 0-1.5h2.875a3.875 3.875 0 0 0 0-7.75H3.622l4.146 3.957a.75.75 0 0 1-1.036 1.085l-5.5-5.25a.75.75 0 0 1 0-1.085l5.5-5.25a.75.75 0 0 1 1.06.025Z" clip-rule="evenodd"/></svg>
@@ -467,6 +600,8 @@ const I18N = {
     noCardsYet: "sem cartelas", editName: "Editar nome", nameField: "Seu nome (opcional)", waitingHost: "Aguardando o anfitrião cantar os números…",
     openCalling: "Todos podem cantar números", openCallingHint: "Útil quando todo mundo ouve as pedras num bingo de verdade.",
     hostOnlyRules: "Só o anfitrião muda o que vale.", youWon: "Você ganhou!", somethingWrong: "Algo deu errado. Tente de novo.",
+    kiosk: "Modo Kiosk", exitKiosk: "Sair do modo Kiosk", calledBalls: "Pedras cantadas", noBalls: "Aguardando a primeira pedra",
+    invalidBall: "Digite um número inteiro de 1 a 75.", duplicateBall: "Esta pedra já foi cantada.",
     called: "cantadas", lastCalled: "Última pedra", previous: "Anteriores", numberPh: "Número cantado…", mark: "Marcar",
     undo: "Desfazer", newRound: "Nova rodada", tapAgain: "Toque de novo p/ limpar", winsOn: "O que vale",
     rules: { row: "Linha", col: "Coluna", diag: "Diagonal", full: "Cartela cheia" },
@@ -479,6 +614,15 @@ const I18N = {
     fillAll: "Preencha os 24 números (o centro é livre)", fillAll25: "Preencha os 25 números (sem casa livre)",
     freeCenter: "Centro livre", freeCenterHint: "A casa do meio já vem marcada. Desligue para cartelas com 25 números.",
     missingCenter: "falta o número do centro — edite a cartela", save: "Salvar", cancel: "Cancelar", del: "Excluir", confirmDel: "Confirmar exclusão",
+    welcome: "Como quer ser chamado?", skip: "Ignorar", tie: "Empate!",
+    actions: "Ações", actionsFor: name => `Ações para ${name}`, unblock: "Desbloquear jogador",
+    manual: "Bloquear até desbloqueio manual", manualStatus: "Bloqueado até liberação do admin",
+    manualNotice: "Você não pode fazer bingo nesta sala até o administrador desbloquear você. O bloqueio continua nas próximas rodadas.",
+    remove: "Remover jogador", confirmRemove: name => `Remover ${name} da sala?`,
+    removeInfo: "As cartelas deste jogador sairão da sala. Ele poderá entrar novamente como novo jogador.",
+    removed: "Você foi removido da sala. Se quiser, pode entrar novamente.",
+    blockPlayer: "Bloquear até a próxima rodada", blocked: "Bloqueado nesta rodada",
+    blockNotice: "O administrador bloqueou seu bingo nesta rodada. Você poderá fazer bingo novamente na próxima partida.",
     bingoFor: "Temos um vencedor", keepPlaying: "Continuar jogando", close: "Fechar", madeBy: "Feito por",
   },
   en: {
@@ -491,6 +635,8 @@ const I18N = {
     noCardsYet: "no cards", editName: "Edit name", nameField: "Your name (optional)", waitingHost: "Waiting for the host to call numbers…",
     openCalling: "Everyone can call numbers", openCallingHint: "Handy when everybody hears the balls at a real-life bingo.",
     hostOnlyRules: "Only the host changes what wins.", youWon: "You won!", somethingWrong: "Something went wrong. Try again.",
+    kiosk: "Kiosk mode", exitKiosk: "Exit kiosk mode", calledBalls: "Called balls", noBalls: "Waiting for the first ball",
+    invalidBall: "Enter a whole number from 1 to 75.", duplicateBall: "This ball has already been called.",
     called: "called", lastCalled: "Last ball", previous: "Previous", numberPh: "Called number…", mark: "Mark",
     undo: "Undo", newRound: "New round", tapAgain: "Tap again to clear", winsOn: "Wins on",
     rules: { row: "Row", col: "Column", diag: "Diagonal", full: "Full card" },
@@ -503,6 +649,15 @@ const I18N = {
     fillAll: "Fill in all 24 numbers (the center is free)", fillAll25: "Fill in all 25 numbers (no free space)",
     freeCenter: "Free center", freeCenterHint: "The middle square starts marked. Turn off for cards with 25 numbers.",
     missingCenter: "center number missing — edit the card", save: "Save", cancel: "Cancel", del: "Delete", confirmDel: "Confirm delete",
+    welcome: "What should we call you?", skip: "Skip", tie: "It’s a tie!",
+    actions: "Actions", actionsFor: name => `Actions for ${name}`, unblock: "Unblock player",
+    manual: "Block until manually unblocked", manualStatus: "Blocked until host unblocks",
+    manualNotice: "You cannot win in this room until the host unblocks you. This block continues across rounds.",
+    remove: "Remove player", confirmRemove: name => `Remove ${name} from the room?`,
+    removeInfo: "This player’s cards will leave the room. They can join again as a new player.",
+    removed: "You were removed from the room. You can join again if you wish.",
+    blockPlayer: "Block until next round", blocked: "Blocked this round",
+    blockNotice: "The host blocked you from winning this round. You can win again in the next game.",
     bingoFor: "We have a winner", keepPlaying: "Keep playing", close: "Close", madeBy: "Made by",
   },
 };
@@ -527,7 +682,7 @@ function applyLang() {
   $("qrToggle").textContent = qrShown ? T.hideQr : T.showQr;
   if (view === "home") renderRecent();
   if (room) render();
-  if (overlayKey) showOverlay(overlayKey);
+
 }
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => {
   lang = b.dataset.lang; try { localStorage.setItem("lang", lang); } catch {}
@@ -554,6 +709,7 @@ async function api(method, path, body) {
 // ---------- views ----------
 let view = null;
 function show(v) {
+  if (v !== "room") kiosk.close();
   view = v;
   $("homeView").hidden = v !== "home"; $("missingView").hidden = v !== "missing"; $("roomView").hidden = v !== "room";
   $("pill").hidden = v !== "room";
@@ -585,7 +741,7 @@ $("createRoom").onclick = async () => {
   const b = $("createRoom"); b.disabled = true;
   const r = await api("POST", "/api/rooms", {});
   if (!r.ok) { b.disabled = false; $("joinErr").textContent = T.somethingWrong; return; }
-  remember(r.data.room.code, { token: r.data.token, host: true });
+  remember(r.data.room.code, { token: r.data.token, host: true, firstVisit: true });
   location.href = `/rooms/${r.data.room.code}`;
 };
 
@@ -607,8 +763,8 @@ let pending = 0;
 const editing = {};     // card id -> {name, vals:[25 strings], isNew}
 let editingName = false;
 let lastBall = null;
-let wins = null;        // "playerId:cardId" -> win signature; null until the first load
-let overlayKey = null;
+let wins = null;        // server line signatures -> call IDs
+let overlayCalls = [], overlayContent = null;
 let qrShown = true;
 
 const ICON = {
@@ -629,14 +785,19 @@ const avatarColor = id => AVATAR_COLORS[[...id].reduce((a, c) => a + c.charCodeA
 
 // ---------- painel 1–75 ----------
 const board = $("board");
-const cells = {};
+const cells = {}, kioskCells = {};
 for (let r = 0; r < 5; r++) {
   const h = document.createElement("div");
   h.className = "letter"; h.textContent = L[r]; board.append(h);
+  const label = document.createElement("b"); label.textContent = L[r]; $("kBoard").append(label);
   for (let c = 1; c <= 15; c++) {
     const n = r * 15 + c, b = document.createElement("button");
     b.className = "cell"; b.textContent = n; b.onclick = () => room && room.canCall && call("toggle", n);
-    cells[n] = b; board.append(b);
+    cells[n] = b;
+    const number = document.createElement("span");
+    number.textContent = n;
+    $("kBoard").append(number);
+    kioskCells[n] = number; board.append(b);
   }
 }
 $("boardToggle").onclick = () => { const w = $("boardWrap"); w.hidden = !w.hidden; $("boardToggle").setAttribute("aria-expanded", String(!w.hidden)); };
@@ -672,9 +833,42 @@ const doneLabel = done => {
 };
 
 // ---------- render ----------
+// A modal keeps the room inert without changing the player's session or poll loop.
+const kiosk = $("kiosk");
+$("enterKiosk").onclick = () => {
+  $("exitKiosk").title = T.exitKiosk;
+  $("exitKiosk").setAttribute("aria-label", T.exitKiosk);
+  renderKiosk(room.called);
+  kiosk.showModal();
+};
+$("exitKiosk").onclick = () => kiosk.close();
+kiosk.onclose = () => { if (view === "room") render(); };
+
+function renderKiosk(called) {
+  const last = called.at(-1);
+  const ball = n => `<small>${letter(n)}</small>${n}`;
+  const current = last ? ball(last) : "–";
+  if ($("kBall").innerHTML !== current) $("kBall").innerHTML = current;
+  $("kPrevious").hidden = called.length < 2;
+  $("kRecent").innerHTML = called.slice(-6, -1).reverse().map(n => `<span>${ball(n)}</span>`).join("");
+  $("kCount").textContent = `${called.length} / 75`;
+  $("kEmpty").hidden = called.length > 0;
+  const set = new Set(called);
+  for (let n = 1; n <= 75; n++) {
+    const cell = kioskCells[n];
+    cell.classList.toggle("on", set.has(n));
+    if (n === last) cell.setAttribute("aria-current", "true");
+    else cell.removeAttribute("aria-current");
+  }
+}
+
 function render() {
   if (!room) return;
   const { called } = room;
+  if (kiosk.open) {
+    wins = room.wins;
+    return renderKiosk(called);
+  }
   const set = new Set(called), last = called[called.length - 1];
   const mine = new Set(myCards().flatMap(c => c.nums));
 
@@ -694,6 +888,12 @@ function render() {
   $("countBadge").textContent = `${called.length} / 75`;
   const prev = called.slice(-11, -1).reverse();
   $("recent").innerHTML = prev.length ? prev.map(n => `<span>${letter(n)}${n}</span>`).join("") : `<em style="color:var(--gray-400);font-size:13px">${T.none}</em>`;
+  if (me().blocked && $("blocked").hidden) { overlayCalls = []; hideOverlay(); }
+  const notice = me().manualBlock ? T.manualNotice : T.blockNotice;
+  if ($("blocked").textContent !== notice) $("blocked").textContent = notice;
+  $("blocked").hidden = !me().blocked;
+  document.body.classList.toggle("blocked", me().blocked);
+  $("reset").hidden = !room.host;
   $("undo").disabled = !called.length;
   $("callControls").hidden = !room.canCall;
   $("waitingHost").hidden = room.canCall;
@@ -701,7 +901,7 @@ function render() {
   renderRules();
   renderPlayers(set);
   renderCards(set, last);
-  detectWins(set);
+  if (!pending) detectWins();
 }
 
 function renderRules() {
@@ -733,6 +933,7 @@ function renderPlayers(set) {
   $("onlineCount").textContent = online;
   $("playerCount").textContent = room.players.length;
   if (editingName) return; // don't clobber the name input while typing
+  const focused = document.activeElement.dataset.player;
   const ul = $("players"); ul.innerHTML = "";
   const ordered = [...room.players].sort((a, b) => (b.id === room.me) - (a.id === room.me) || (b.online - a.online) || a.n - b.n);
   for (const p of ordered) {
@@ -740,7 +941,7 @@ function renderPlayers(set) {
     const name = displayName(p);
     let best = Infinity, won = false;
     for (const c of p.cards) { const a = analyse(c, set); if (a.won) won = true; else if (!a.none && a.best) best = Math.min(best, a.best); }
-    const status = won ? `<span class="tag win">${ICON.check}BINGO!</span>` : best === 1 ? `<span class="tag near">${T.oneLeft}</span>` : "";
+    const status = p.blocked ? `<span class="tag near">${p.manualBlock ? T.manualStatus : T.blocked}</span>` : won ? `<span class="tag win">${ICON.check}BINGO!</span>` : best === 1 ? `<span class="tag near">${T.oneLeft}</span>` : "";
     li.innerHTML = `
       <div class="avatar" style="background:${avatarColor(p.id)}">${esc((name.trim()[0] || "?").toUpperCase())}<span class="dot${p.online ? " on" : ""}" title="${p.online ? "online" : "offline"}"></span></div>
       <div class="pinfo">
@@ -752,9 +953,90 @@ function renderPlayers(set) {
       const e = btn(ICON.pencil, () => startNameEdit(li, p), "icon-btn", true);
       e.title = T.editName; e.setAttribute("aria-label", T.editName);
       li.append(e);
+    } else if (room.host) {
+      const trigger = btn(T.actions, () => openActions(p), "btn soft player-actions");
+      trigger.dataset.player = p.id;
+      trigger.setAttribute("aria-label", T.actionsFor(name));
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.setAttribute("aria-controls", "actions");
+      trigger.setAttribute("aria-expanded", String(actions.open && target?.id === p.id));
+      li.append(trigger);
     }
     ul.append(li);
   }
+  if (focused) (triggerFor(focused) || ul.querySelector("button"))?.focus({preventScroll:true});
+  if (actions.open) {
+    const current = room.players.find(p => p.id === target.id);
+    if (!room.host || !current || current.name !== target.name || current.blocked !== target.blocked ||
+        current.manualBlock !== target.manualBlock) actions.close();
+    else positionActions();
+  }
+}
+
+const actions = $("actions");
+const triggerFor = id => document.querySelector(`[data-player="${id}"]`);
+let target = null;
+function positionActions() {
+  if (!actions.open || actions.querySelector(".danger")) return;
+  const anchored = matchMedia("(min-width: 768px)").matches;
+  actions.classList.toggle("anchored", anchored);
+  if (!anchored) { actions.style.left = actions.style.top = ""; return; }
+  const rect = triggerFor(target.id).getBoundingClientRect();
+  if (rect.bottom < 0 || rect.top > innerHeight) return actions.close();
+  const h = actions.offsetHeight;
+  const y = rect.bottom + h + 12 <= innerHeight ? rect.bottom + 6 : rect.top - h - 6;
+  actions.style.top = Math.max(6, Math.min(y, innerHeight - h - 6)) + "px";
+  actions.style.left = Math.max(6, Math.min(rect.right - actions.offsetWidth, innerWidth - actions.offsetWidth - 6)) + "px";
+}
+window.addEventListener("resize", positionActions);
+window.addEventListener("scroll", positionActions, true);
+actions.onclick = e => {
+  if (e.target !== actions) return;
+  const r = actions.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) actions.close();
+};
+actions.onclose = () => {
+  if (actions.open) return;
+  const trigger = triggerFor(target.id);
+  trigger?.setAttribute("aria-expanded", "false");
+  (trigger || $("players").querySelector("button"))?.focus({preventScroll:true});
+  target = null;
+};
+function openActions(p) {
+  target = p;
+  triggerFor(p.id).setAttribute("aria-expanded", "true");
+  const title = document.createElement("h2");
+  title.id = "actionTitle";
+  title.tabIndex = -1;
+  title.textContent = T.actionsFor(displayName(p));
+  const choices = document.createElement("div");
+  choices.className = "choices";
+  const cancel = btn(T.cancel, () => actions.close(), "btn ghost dismiss");
+  async function submit(action) {
+    actions.close();
+    if (!await act(action, {id:p.id, name:p.name})) alert(T.somethingWrong);
+  }
+  function confirmRemove() {
+    actions.classList.remove("anchored");
+    actions.style.left = actions.style.top = "";
+    title.textContent = T.confirmRemove(displayName(p));
+    const info = document.createElement("p");
+    info.textContent = T.removeInfo;
+    const buttons = document.createElement("div");
+    buttons.className = "grid2";
+    cancel.classList.remove("dismiss");
+    buttons.append(cancel, btn(T.remove, () => submit("remove-player"), "btn danger"));
+    actions.replaceChildren(title, info, buttons);
+    cancel.focus();
+  }
+  if (p.blocked) choices.append(btn(T.unblock, () => submit("unblock"), "choice"));
+  else choices.append(btn(T.blockPlayer, () => submit("block"), "choice"));
+  if (!p.manualBlock) choices.append(btn(T.manual, () => submit("block-manual"), "choice"));
+  choices.append(btn(T.remove, confirmRemove, "choice remove"));
+  actions.replaceChildren(title, choices, cancel);
+  actions.showModal();
+  positionActions();
+  title.focus({preventScroll:true});
 }
 
 function startNameEdit(li, p) {
@@ -795,7 +1077,8 @@ function renderCards(set, last) {
     if (ed) el.append(editView(card, ed));
     else {
       const a = analyse(card, set);
-      if (a.won) el.classList.add("win"); else if (a.best === 1) el.classList.add("near");
+      if (me().blocked) { a.won = false; a.lineCells.clear(); a.need.clear(); }
+      else if (a.won) el.classList.add("win"); else if (a.best === 1) el.classList.add("near");
       el.append(playView(card, a, last));
     }
     wrap.append(el);
@@ -803,19 +1086,25 @@ function renderCards(set, last) {
   if (focusKey) { const f = wrap.querySelector(`[data-key="${focusKey}"]`); if (f) { f.focus(); if (f.setSelectionRange && f.type === "text") f.setSelectionRange(f.value.length, f.value.length); } }
 }
 
-// celebrate when any card in the room gains a line it didn't have before
-function detectWins(set) {
-  const next = {}; let fresh = null;
-  for (const p of room.players) for (const c of p.cards) {
-    const a = analyse(c, set);
-    if (!a.won) continue;
-    const key = `${p.id}:${c.id}`;
-    next[key] = a.done.map(l => l.cells.join("."));
-    const before = new Set((wins && wins[key]) || []);
-    if (wins && next[key].some(s => !before.has(s)) && (!fresh || p.id === room.me)) fresh = key;
+// Rebuild the whole result for the call, even if an earlier winner was dismissed.
+function detectWins() {
+  const fresh = Object.entries(room.wins).filter(([line, call]) => wins && wins[line] !== call);
+  wins = room.wins;
+  // Two different draws may arrive in one poll. Show them in order, never as a tie.
+  const active = new Set(Object.values(wins));
+  overlayCalls = [...new Set([...overlayCalls, ...fresh.map(([, call]) => call)])]
+    .filter(call => active.has(call)).sort((a, b) => a - b);
+  if (!overlayCalls.length) { hideOverlay(); return; }
+  const keys = new Set();
+  for (const [line, call] of Object.entries(wins)) {
+    if (call === overlayCalls[0]) keys.add(line.slice(0, line.lastIndexOf(":")));
   }
-  wins = next;
-  if (fresh) showOverlay(fresh);
+  const winners = [];
+  for (const p of room.players) for (const card of p.cards) {
+    if (keys.has(`${p.id}:${card.id}`)) winners.push({p, card});
+  }
+  if (winners.length) showOverlay(winners);
+  else hideOverlay();
 }
 
 function miniGrid(card, a, last, clickable) {
@@ -844,14 +1133,15 @@ function playView(card, a, last) {
   const frag = document.createDocumentFragment();
   const head = document.createElement("div"); head.className = "card-head";
   const nm = document.createElement("span"); nm.className = "name"; nm.textContent = card.name || T.card;
-  const edit = btn(ICON.pencil, () => { editing[card.id] = { name: card.name, vals: card.nums.map(n => n ? String(n) : "") }; render(); }, "icon-btn", true);
+  const edit = btn(ICON.pencil, () => { editing[card.id] = { name: card.name, customName: card.customName, vals: card.nums.map(n => n ? String(n) : "") }; render(); }, "icon-btn", true);
   edit.title = T.edit; edit.setAttribute("aria-label", T.edit);
   head.append(nm, edit); frag.append(head);
   frag.append(miniGrid(card, a, last, true));
 
   const st = document.createElement("div"); st.className = "status";
   const m = `<span>${T.marked(a.marked, a.total)}</span>`;
-  if (a.missingCenter) st.innerHTML = `<span class="tag near">${T.missingCenter}</span>`;
+  if (me().blocked) st.innerHTML = m;
+  else if (a.missingCenter) st.innerHTML = `<span class="tag near">${T.missingCenter}</span>`;
   else if (a.won) st.innerHTML = `<span class="tag win">${ICON.check}${doneLabel(a.done)}</span>${m}`;
   else if (a.none) st.innerHTML = `${m}<span>· ${T.pickRules}</span>`;
   else st.innerHTML = `${m}${a.best === 1 ? `<span class="tag near">${T.oneLeft}</span>` : `<span>· ${T.nLeft(a.best)}</span>`}`;
@@ -864,7 +1154,7 @@ function editView(card, ed) {
   const head = document.createElement("div"); head.className = "card-head";
   const name = document.createElement("input");
   name.className = "field"; name.placeholder = T.namePh; name.value = ed.name || ""; name.dataset.key = card.id + ":name"; name.maxLength = 40;
-  name.oninput = () => ed.name = name.value;
+  name.oninput = () => { ed.name = name.value; ed.customName = true; };
   head.append(name); frag.append(head);
 
   const g = document.createElement("div"); g.className = "cgrid";
@@ -913,7 +1203,7 @@ function editView(card, ed) {
     btn(T.save, () => {
       if (!mark()) return;
       if (ed.vals.some((v, i) => v === "" && !isFreeCell(i))) { err.textContent = freeOn() ? T.fillAll : T.fillAll25; return; }
-      const c = { id: card.id, name: ed.name || "", nums: ed.vals.map(v => v === "" ? 0 : Number(v)) };
+      const c = { id: card.id, name: ed.name || "", customName: ed.customName, nums: ed.vals.map(v => v === "" ? 0 : Number(v)) };
       delete editing[card.id];
       act("card", c, () => { const mc = me().cards, i = mc.findIndex(x => x.id === c.id); if (i >= 0) mc[i] = c; else mc.push(c); });
     }, "btn"),
@@ -939,70 +1229,113 @@ function btn(label, fn, cls, html) {
 
 // ---------- BINGO overlay ----------
 const overlay = $("overlay");
-function showOverlay(key) {
-  const [pid, cid] = key.split(":");
-  const p = room.players.find(x => x.id === pid), card = p && p.cards.find(c => c.id === cid);
-  const a = card && analyse(card, new Set(room.called));
-  if (!a || !a.won) { hideOverlay(); return; }
-  overlayKey = key;
+function showOverlay(winners) {
+  const content = JSON.stringify([lang, room.called, room.free, room.rules,
+    winners.map(({p, card}) => [p.id, p.name, p.cards.length, card])]);
+  if (!overlay.hidden && content === overlayContent) return;
+  overlayContent = content;
+  const title = winners.length > 1 ? T.tie : winners[0].p.id === room.me ? T.youWon : T.bingoFor;
   const sparks = [
     ["10%", "8%", 6, "#818cf8", .5, 0], ["18%", "85%", 4, "#d8b4fe", .6, .7], ["35%", "6%", 8, "#a5b4fc", .3, 1.4],
     ["25%", "90%", 6, "#fff", .2, 2.1], ["78%", "12%", 4, "#c084fc", .4, .4], ["70%", "88%", 8, "#c7d2fe", .25, 1.1],
     ["50%", "25%", 4, "#fff", .15, 1.8], ["62%", "75%", 6, "#d8b4fe", .35, .9],
   ].map(([t, l, s, c, o, d]) => `<div class="spark" style="top:${t};left:${l};width:${s}px;height:${s}px;background:${c};opacity:${o};animation-delay:${d}s"></div>`).join("");
-  const label = doneLabel(a.done).replace(/^BINGO! /, "");
   overlay.innerHTML = `${sparks}
     <button class="x" type="button" aria-label="${T.close}">${ICON.x}</button>
-    <div class="eyebrow">${pid === room.me ? T.youWon : T.bingoFor}</div>
+    <div class="eyebrow${winners.length > 1 ? " tie" : ""}">${title}</div>
     <h2>BINGO!</h2>
-    <div class="winner">
-      <p class="who"></p>
-      <div class="wcard"><div class="name"></div></div>
-      <div class="what">${label[0].toUpperCase() + label.slice(1)}</div>
-      <button class="btn" type="button" id="keep">🎉 ${T.keepPlaying}</button>
-    </div>`;
-  overlay.querySelector(".who").textContent = displayName(p);
-  overlay.querySelector(".wcard .name").textContent = card.name || T.card;
-  overlay.querySelector(".wcard").append(miniGrid(card, a, null, false));
+    <div class="winners"></div>
+    <button class="btn" type="button" id="keep">🎉 ${T.keepPlaying}</button>`;
+  const set = new Set(room.called);
+  for (const {p, card} of winners) {
+    const a = analyse(card, set);
+    const label = doneLabel(a.done).replace(/^BINGO! /, "");
+    const name = card.name.trim();
+    // Older cards only stored the localized label, without its origin.
+    const generated = /^(Cartela|Card) ([1-9]|[1-3][0-9]|40)$/.test(name);
+    const custom = p.cards.length > 1 && name && (card.customName ?? !generated);
+    const el = document.createElement("div");
+    el.className = "winner";
+    el.innerHTML = `<p class="who">${esc(custom ? name : displayName(p))}</p>
+      ${custom ? `<p class="owner">${esc(displayName(p))}</p>` : ""}
+      <div class="wcard">${custom ? "" : `<div class="name">${esc(name || T.card)}</div>`}</div>
+      <div class="what">${label[0].toUpperCase() + label.slice(1)}</div>`;
+    el.querySelector(".wcard").append(miniGrid(card, a, null, false));
+    overlay.querySelector(".winners").append(el);
+  }
   overlay.querySelector(".x").onclick = hideOverlay;
   overlay.querySelector("#keep").onclick = hideOverlay;
   overlay.hidden = false;
-  overlay.querySelector("#keep").focus();
+  overlay.scrollTop = 0;
+  overlay.querySelector("#keep").focus({preventScroll:true});
 }
-function hideOverlay() { overlay.hidden = true; overlay.innerHTML = ""; overlayKey = null; }
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !overlay.hidden) hideOverlay(); });
+function hideOverlay() {
+  overlay.hidden = true;
+  overlay.innerHTML = "";
+  overlayCalls.shift();
+  if (overlayCalls.length) detectWins();
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !actions.open && !overlay.hidden) hideOverlay(); });
 
 // ---------- sync ----------
 async function act(action, body, optimistic) {
+  let success = false;
   pending++;
   if (optimistic) { try { optimistic(); } catch {} render(); }
   try {
     const r = await api("POST", `/api/rooms/${code}/${action}`, body);
-    if (r.ok && r.data && r.data.room) room = r.data.room;
+    success = r.ok;
+    if (r.ok && r.data?.room?.revision >= room.revision) room = r.data.room;
   } catch {}
   pending--;
   render();
+  return success;
 }
 function call(op, n) {
   act("call", { op, n }, () => {
     const c = room.called;
     if (op === "toggle") room.called = c.includes(n) ? c.filter(x => x !== n) : [...c, n];
-    else if (op === "add" && !c.includes(n)) room.called = [...c, n];
     else if (op === "undo") room.called = c.slice(0, -1);
     else if (op === "reset") room.called = [];
   });
 }
 
-$("quick").onsubmit = e => {
+// Keep the regular keyboard with a submit key on iOS. Only the form submits.
+const quickInput = $("qnum"), quickError = $("quickError");
+const sending = new Set();
+let quickEdit = 0;
+function quickMessage(message) {
+  quickError.textContent = message;
+  quickError.hidden = !message;
+}
+quickInput.oninput = () => { quickEdit++; quickMessage(""); };
+$("quick").querySelector("button").onpointerdown = e => {
   e.preventDefault();
-  const inp = $("qnum"), n = Number(inp.value);
-  if (n >= 1 && n <= 75 && !room.called.includes(n)) call("add", n);
-  inp.value = ""; inp.focus();
+  quickInput.focus({preventScroll:true});
+};
+$("quick").onsubmit = async e => {
+  e.preventDefault();
+  quickInput.focus({preventScroll:true});
+  const raw = quickInput.value.trim(), n = Number(raw);
+  if (!/^\d{1,2}$/.test(raw) || n < 1 || n > 75) return quickMessage(T.invalidBall);
+  if (sending.has(n)) return;
+  if (room.called.includes(n)) return quickMessage(T.duplicateBall);
+
+  const edit = quickEdit;
+  sending.add(n);
+  quickMessage("");
+  // Typing during the request replaces the submitted number.
+  quickInput.select();
+  const ok = await act("call", {op:"add", n});
+  sending.delete(n);
+  if (edit !== quickEdit) return;
+  if (ok) quickInput.value = "";
+  else quickMessage(T.somethingWrong);
 };
 $("undo").onclick = () => call("undo");
 $("addCard").onclick = () => {
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  editing[id] = { isNew: true, name: T.cardN(myCards().length + 1), vals: Array(25).fill("") };
+  editing[id] = { isNew: true, customName: false, name: T.cardN(myCards().length + 1), vals: Array(25).fill("") };
   render();
   document.querySelector(`[data-key="${id}:0"]`)?.focus();
 };
@@ -1024,12 +1357,19 @@ $("copyLink").onclick = async () => {
   setTimeout(() => $("copyLabel").textContent = T.copyLink, 1500);
 };
 
+function leaveRemovedRoom() {
+  if (myRooms()[code]?.token === token) remember(code, {token:null, host:false});
+  code = null;
+  location.replace("/?removed=1");
+}
+
 async function poll() {
   if (pending || !code) return;
   try {
     const r = await api("GET", `/api/rooms/${code}`);
     if (r.status === 404) { show("missing"); return; }
-    if (r.ok && !pending && JSON.stringify(r.data.room) !== JSON.stringify(room)) { room = r.data.room; render(); }
+    if (r.ok && !r.data.room.me) return leaveRemovedRoom();
+    if (r.ok && !pending && r.data.room.revision >= room.revision && JSON.stringify(r.data.room) !== JSON.stringify(room)) { room = r.data.room; render(); }
   } catch {}
 }
 
@@ -1037,10 +1377,12 @@ async function enterRoom(c) {
   code = c; token = (myRooms()[c] || {}).token || null;
   const r = await api("POST", `/api/rooms/${c}/join`, {});
   if (r.status === 404) { show("missing"); return; }
+  if (r.status === 403 && token) return leaveRemovedRoom();
   if (!r.ok) { show("missing"); return; }
   if (r.data.token) token = r.data.token;
   room = r.data.room;
-  remember(c, { token, host: room.host });
+  const firstVisit = r.data.token || myRooms()[c]?.firstVisit;
+  remember(c, { token, host: room.host, firstVisit: false });
   document.title = `${c} · Lubien Bingos`;
   const link = `${location.origin}/rooms/${c}`;
   $("inviteLink").value = link; $("bigCode").textContent = c;
@@ -1048,6 +1390,15 @@ async function enterRoom(c) {
   qrShown = room.host; $("qrPanel").hidden = !qrShown;
   show("room");
   applyLang();
+  if (firstVisit && !me().name) {
+    const input = $("firstName");
+    input.placeholder = displayName(me());
+    $("skipName").onclick = () => $("welcome").close();
+    $("welcome").querySelector("form").onsubmit = () => {
+      if (input.value.trim()) act("me", { name: input.value.trim() });
+    };
+    $("welcome").showModal();
+  }
   setInterval(poll, 2000);
 }
 
@@ -1061,6 +1412,7 @@ if (m) {
   enterRoom(c);
 } else {
   show("home"); renderRecent();
+  if (params.has("removed")) $("joinErr").textContent = T.removed;
   if (params.get("join")) $("joinCode").value = params.get("join");
 }
 </script>
